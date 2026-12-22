@@ -124,6 +124,7 @@ export const projects = [
     stack: ['HTML', 'CSS', 'Tailwind CSS', 'Bootstrap', 'PHP'],
     demo: null,
     repo: null,
+    repoNote: 'Private repository',
     image: karirMatchImg,
     imageAlt: 'KarirMatch student profile and MBTI/RIASEC recommendation dashboard preview',
   },
