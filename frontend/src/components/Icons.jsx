@@ -160,3 +160,55 @@ export function IconGlobe(props) {
     </svg>
   )
 }
+
+export function IconSun(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </svg>
+  )
+}
+
+export function IconSunset(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M12 3v3M5.6 8.6l2 2M18.4 8.6l-2 2M3 16h18M7 16a5 5 0 0 1 10 0M6 20h12" />
+    </svg>
+  )
+}
+
+export function IconSpark(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z" />
+      <path d="M19 4v3M20.5 5.5h-3M5 17v2M6 18H4" />
+    </svg>
+  )
+}
+
+export function IconCode(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+    </svg>
+  )
+}
+
+export function IconLayers(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="m12 3 9 4.5-9 4.5-9-4.5Z" />
+      <path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5" />
+    </svg>
+  )
+}
+
+export function IconCompass(props) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m16 8-2.5 5.5L8 16l2.5-5.5Z" />
+    </svg>
+  )
+}

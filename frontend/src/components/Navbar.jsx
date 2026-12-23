@@ -1,12 +1,43 @@
 import { useEffect, useState } from 'react'
 import iconImg from '../assets/icon.png'
 import { navLinks, profile } from '../data/portfolio'
-import { IconClose, IconDownload, IconMenu } from './Icons'
+import { IconClose, IconDownload, IconMenu, IconSun, IconSunset } from './Icons'
+
+const THEME_STORAGE_KEY = 'porto-theme'
+const THEME_COLORS = {
+  morning: '#D8E0D4',
+  dusk: '#DFD1C4',
+}
+
+function getInitialTheme() {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dusk' ? 'dusk' : 'morning'
+  } catch {
+    return 'morning'
+  }
+}
 
 export default function Navbar() {
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [theme, setTheme] = useState(getInitialTheme)
+
+  useEffect(() => {
+    const isDusk = theme === 'dusk'
+    if (isDusk) {
+      document.documentElement.dataset.theme = 'dusk'
+    } else {
+      delete document.documentElement.dataset.theme
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+    if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[theme])
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage errors (e.g., private browsing restrictions).
+    }
+  }, [theme])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -36,6 +67,9 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  const isDusk = theme === 'dusk'
+  const toggleTheme = () => setTheme((prev) => (prev === 'dusk' ? 'morning' : 'dusk'))
+
   return (
     <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''}`}>
       <nav className="nav__inner" aria-label="Main navigation">
@@ -64,20 +98,33 @@ export default function Navbar() {
           </li>
         </ul>
 
-        <a className="btn btn--primary btn--sm nav__cv" href={profile.cv} download>
-          <IconDownload /> CV
-        </a>
+        <div className="nav__actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={isDusk ? 'Switch to morning ambience' : 'Switch to dusk ambience'}
+            title={isDusk ? 'Morning ambience' : 'Dusk ambience'}
+          >
+            {isDusk ? <IconSun /> : <IconSunset />}
+            <span className="theme-toggle__label">{isDusk ? 'Morning' : 'Dusk'}</span>
+          </button>
 
-        <button
-          type="button"
-          className="nav__toggle"
-          aria-expanded={open}
-          aria-controls="nav-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <IconClose /> : <IconMenu />}
-        </button>
+          <a className="btn btn--primary btn--sm nav__cv" href={profile.cv} download>
+            <IconDownload /> CV
+          </a>
+
+          <button
+            type="button"
+            className="nav__toggle"
+            aria-expanded={open}
+            aria-controls="nav-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <IconClose /> : <IconMenu />}
+          </button>
+        </div>
       </nav>
     </header>
   )

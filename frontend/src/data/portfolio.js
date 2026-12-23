@@ -159,7 +159,12 @@ export const experience = [
 
 export const skills = [
   {
+    id: 'ai-ml',
+    short: 'AI & ML',
     title: 'AI & Machine Learning',
+    tagline: 'From forecasting pipelines to RAG assistants and rigorous evaluation.',
+    icon: 'spark',
+    featured: true,
     items: [
       'Demand Forecasting',
       'CatBoost',
@@ -171,11 +176,19 @@ export const skills = [
     ],
   },
   {
+    id: 'backend',
+    short: 'Backend',
     title: 'Programming & Backend',
+    tagline: 'Clean APIs, cloud deployment, and reliable everyday tooling.',
+    icon: 'code',
     items: ['Python', 'C++', 'FastAPI', 'REST APIs', 'Modal', 'Git & GitHub', 'Vercel'],
   },
   {
+    id: 'data-ocr',
+    short: 'Data & OCR',
     title: 'Data & Document AI',
+    tagline: 'Turning raw tables and scanned invoices into usable data.',
+    icon: 'layers',
     items: [
       'Data Preprocessing & Validation',
       'Feature Engineering',
@@ -185,7 +198,11 @@ export const skills = [
     ],
   },
   {
+    id: 'core',
+    short: 'Core',
     title: 'Core Competencies',
+    tagline: 'How I approach tricky problems and collaborate across teams.',
+    icon: 'compass',
     items: [
       'Problem Solving',
       'Analytical Thinking',

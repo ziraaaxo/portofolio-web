@@ -3,19 +3,38 @@
    ========================================================================== */
 :root {
   --bg: #d8e0d4;
+  --bg-rgb: 216, 224, 212;
   --bg-2: #cbd5c5;
+  --bg-2-rgb: 203, 213, 197;
+  --sky-top: #e1e6da;
   --surface: #f0eee6;
+  --surface-rgb: 240, 238, 230;
   --surface-subtle: #e5eae0;
   --text: #2b3329;
+  --text-rgb: 43, 51, 41;
   --text-2: #515c4d;
   --accent: #6f8756;
+  --accent-rgb: 111, 135, 86;
   --accent-hover: #576c42;
+  --accent-hover-rgb: 87, 108, 66;
   --gold: #d8b85a;
+  --gold-rgb: 216, 184, 90;
+  --badge-soft-text: #7a6420;
   --blush: #d8aeaa;
+  --blush-rgb: 216, 174, 170;
   --border: #b7beb0;
+  --border-rgb: 183, 190, 176;
   --fog-1: #bcc7b6;
   --fog-2: #aab8a4;
   --fog-3: #95a58e;
+  --fog-3-rgb: 149, 165, 142;
+
+  --sun-core: rgba(247, 238, 210, 0.85);
+  --sun-mid: rgba(247, 238, 210, 0.35);
+  --ray-color: rgba(255, 250, 232, 0.22);
+  --mist-color: rgba(240, 242, 234, 0.7);
+  --firefly-color: #f8edc4;
+  --firefly-glow: rgba(248, 237, 196, 0.65);
 
   --font-heading: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -24,13 +43,50 @@
   --radius-sm: 10px;
   --radius: 18px;
   --radius-lg: 28px;
-  --shadow-sm: 0 1px 2px rgba(43, 51, 41, 0.06), 0 2px 8px rgba(43, 51, 41, 0.05);
-  --shadow: 0 2px 4px rgba(43, 51, 41, 0.05), 0 12px 32px -8px rgba(43, 51, 41, 0.16);
-  --shadow-lg: 0 4px 10px rgba(43, 51, 41, 0.06), 0 28px 60px -18px rgba(43, 51, 41, 0.28);
+  --shadow-sm: 0 1px 2px rgba(var(--text-rgb), 0.06), 0 2px 8px rgba(var(--text-rgb), 0.05);
+  --shadow: 0 2px 4px rgba(var(--text-rgb), 0.05), 0 12px 32px -8px rgba(var(--text-rgb), 0.16);
+  --shadow-lg: 0 4px 10px rgba(var(--text-rgb), 0.06), 0 28px 60px -18px rgba(var(--text-rgb), 0.28);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --container: 1120px;
 
   color-scheme: light;
+}
+
+/* Soft golden-hour dusk ambience (mode sore / senja) */
+:root[data-theme='dusk'] {
+  --bg: #dfd1c4;
+  --bg-rgb: 223, 209, 196;
+  --bg-2: #c4b0ac;
+  --bg-2-rgb: 196, 176, 172;
+  --sky-top: #e7cdc0;
+  --surface: #f5efe6;
+  --surface-rgb: 245, 239, 230;
+  --surface-subtle: #ebe1d6;
+  --text: #342926;
+  --text-rgb: 52, 41, 38;
+  --text-2: #62504a;
+  --accent: #8f6b56;
+  --accent-rgb: 143, 107, 86;
+  --accent-hover: #745341;
+  --accent-hover-rgb: 116, 83, 65;
+  --gold: #d99f57;
+  --gold-rgb: 217, 159, 87;
+  --badge-soft-text: #7b4f1d;
+  --blush: #d69d99;
+  --blush-rgb: 214, 157, 153;
+  --border: #c2b0a4;
+  --border-rgb: 194, 176, 164;
+  --fog-1: #cab2ac;
+  --fog-2: #a58d8b;
+  --fog-3: #7d6a66;
+  --fog-3-rgb: 125, 106, 102;
+
+  --sun-core: rgba(255, 214, 168, 0.88);
+  --sun-mid: rgba(242, 184, 152, 0.42);
+  --ray-color: rgba(255, 224, 184, 0.28);
+  --mist-color: rgba(248, 229, 214, 0.6);
+  --firefly-color: #ffe39c;
+  --firefly-glow: rgba(255, 214, 130, 0.82);
 }
 
 *,
@@ -56,6 +112,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  transition:
+    background-color 0.55s var(--ease),
+    color 0.55s var(--ease);
 }
 
 img,
@@ -94,7 +153,7 @@ ol {
 }
 
 ::selection {
-  background: rgba(111, 135, 86, 0.28);
+  background: rgba(var(--accent-rgb), 0.28);
 }
 
 :focus-visible {
@@ -179,16 +238,16 @@ ol {
 .btn--primary {
   background: var(--accent);
   color: #fbfaf5;
-  box-shadow: 0 6px 18px -8px rgba(87, 108, 66, 0.7);
+  box-shadow: 0 6px 18px -8px rgba(var(--accent-hover-rgb), 0.7);
 }
 
 .btn--primary:hover {
   background: var(--accent-hover);
-  box-shadow: 0 10px 24px -10px rgba(87, 108, 66, 0.8);
+  box-shadow: 0 10px 24px -10px rgba(var(--accent-hover-rgb), 0.8);
 }
 
 .btn--ghost {
-  background: rgba(240, 238, 230, 0.7);
+  background: rgba(var(--surface-rgb), 0.7);
   border-color: var(--border);
   color: var(--text);
 }
@@ -219,9 +278,12 @@ ol {
 .card {
   position: relative;
   background: var(--surface);
-  border: 1px solid rgba(183, 190, 176, 0.75);
+  border: 1px solid rgba(var(--border-rgb), 0.75);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+  transition:
+    background-color 0.55s var(--ease),
+    border-color 0.55s var(--ease);
 }
 
 .chip-list {
@@ -236,7 +298,7 @@ ol {
   padding: 6px 12px;
   border-radius: 999px;
   background: var(--surface-subtle);
-  border: 1px solid rgba(183, 190, 176, 0.7);
+  border: 1px solid rgba(var(--border-rgb), 0.7);
   color: var(--text-2);
   font-size: 13.5px;
   font-weight: 500;
@@ -263,7 +325,7 @@ ol {
   align-items: center;
   padding: 4px 11px;
   border-radius: 999px;
-  background: rgba(111, 135, 86, 0.14);
+  background: rgba(var(--accent-rgb), 0.14);
   color: var(--accent-hover);
   font-size: 12.5px;
   font-weight: 600;
@@ -271,8 +333,8 @@ ol {
 }
 
 .badge--soft {
-  background: rgba(216, 184, 90, 0.22);
-  color: #7a6420;
+  background: rgba(var(--gold-rgb), 0.22);
+  color: var(--badge-soft-text);
 }
 
 /* ---------- Scroll reveal ---------- */
