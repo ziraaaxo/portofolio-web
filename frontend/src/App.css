@@ -2,6 +2,7 @@
    Forest backdrop
    ========================================================================== */
 .forest {
+  --scroll-p: 0;
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -23,6 +24,9 @@
   height: 80vmax;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(247, 238, 210, 0.85) 0%, rgba(247, 238, 210, 0.35) 35%, transparent 65%);
+  translate: 0 calc(var(--scroll-p) * -6vh);
+  opacity: calc(1 - var(--scroll-p) * 0.25);
+  will-change: translate, opacity;
 }
 
 .forest__rays {
@@ -47,21 +51,31 @@
   bottom: 0;
   width: 100%;
   height: clamp(220px, 42vh, 440px);
+  overflow: visible;
+}
+
+.forest__layer {
+  transform-box: view-box;
+  transform-origin: 720px 320px;
+  will-change: transform, opacity;
 }
 
 .forest__layer--far {
   fill: var(--fog-1);
-  opacity: 0.55;
+  opacity: calc(0.55 + var(--scroll-p) * 0.08);
+  transform: scale(calc(1 + var(--scroll-p) * 0.14), calc(1 + var(--scroll-p) * 0.24));
 }
 
 .forest__layer--mid {
   fill: var(--fog-2);
-  opacity: 0.42;
+  opacity: calc(0.42 + var(--scroll-p) * 0.12);
+  transform: scale(calc(1 + var(--scroll-p) * 0.26), calc(1 + var(--scroll-p) * 0.42));
 }
 
 .forest__layer--near {
   fill: var(--fog-3);
-  opacity: 0.32;
+  opacity: calc(0.32 + var(--scroll-p) * 0.16);
+  transform: scale(calc(1 + var(--scroll-p) * 0.4), calc(1 + var(--scroll-p) * 0.65));
 }
 
 .forest__mist {
@@ -76,6 +90,7 @@
 .forest__mist--a {
   bottom: 8vh;
   height: 26vh;
+  translate: 0 calc(var(--scroll-p) * -8vh);
   animation: mist-drift 46s ease-in-out infinite alternate;
 }
 
@@ -83,6 +98,7 @@
   bottom: 22vh;
   height: 18vh;
   opacity: 0.6;
+  translate: 0 calc(var(--scroll-p) * -12vh);
   animation: mist-drift 60s ease-in-out infinite alternate-reverse;
 }
 

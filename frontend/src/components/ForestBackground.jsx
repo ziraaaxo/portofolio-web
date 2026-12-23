@@ -1,4 +1,5 @@
 // Subtle, fixed anime-style misty forest backdrop (pure SVG + CSS, no images).
+import { useEffect, useRef } from 'react'
 
 function seeded(seed) {
   let s = seed
@@ -59,8 +60,43 @@ const fireflies = Array.from({ length: 12 }, (_, i) => {
 })
 
 export default function ForestBackground() {
+  const forestRef = useRef(null)
+
+  useEffect(() => {
+    const el = forestRef.current
+    if (!el) return undefined
+
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      el.style.setProperty('--scroll-p', '0')
+      return undefined
+    }
+
+    let rafId = 0
+
+    const update = () => {
+      rafId = 0
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
+      el.style.setProperty('--scroll-p', progress.toFixed(4))
+    }
+
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (rafId) window.cancelAnimationFrame(rafId)
+    }
+  }, [])
+
   return (
-    <div className="forest" aria-hidden="true">
+    <div ref={forestRef} className="forest" aria-hidden="true">
       <div className="forest__sky" />
       <div className="forest__sun" />
       <div className="forest__rays" />
