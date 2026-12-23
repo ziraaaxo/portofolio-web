@@ -81,7 +81,7 @@ export const projects = [
       },
     ],
     stack: ['CatBoost', 'ChromaDB', 'Tesseract OCR', 'FastAPI', 'Modal', 'React/Vite', 'Vercel', 'Express/TiDB'],
-    demo: 'https://fe-apotek-afhiat-farma.vercel.app',
+    demo: 'https://afhiat-farma-live-demo.vercel.app',
     repo: null,
     repoNote: 'Private repository',
     image: apotekImg,
