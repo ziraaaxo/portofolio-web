@@ -1,5 +1,5 @@
 // Subtle, fixed anime-style misty forest backdrop (pure SVG + CSS, no images).
-import { useEffect, useRef } from 'react'
+// Scroll zoom (--scroll-p) and Morning->Dusk cross-fade (--dusk-p) are driven by AmbienceProvider.
 
 function seeded(seed) {
   let s = seed
@@ -48,11 +48,11 @@ const layers = [
   { d: treeline({ seed: 97, ground: 292, minH: 90, maxH: 170, gap: 70 }), cls: 'forest__layer--near' },
 ]
 
-const fireflies = Array.from({ length: 12 }, (_, i) => {
+const fireflies = Array.from({ length: 14 }, (_, i) => {
   const rand = seeded(i * 131 + 17)
   return {
     left: `${(rand() * 96 + 2).toFixed(1)}%`,
-    top: `${(rand() * 70 + 20).toFixed(1)}%`,
+    top: `${(rand() * 72 + 18).toFixed(1)}%`,
     delay: `${(rand() * -12).toFixed(1)}s`,
     duration: `${(9 + rand() * 8).toFixed(1)}s`,
     size: `${(3 + rand() * 3).toFixed(1)}px`,
@@ -60,51 +60,35 @@ const fireflies = Array.from({ length: 12 }, (_, i) => {
 })
 
 export default function ForestBackground() {
-  const forestRef = useRef(null)
-
-  useEffect(() => {
-    const el = forestRef.current
-    if (!el) return undefined
-
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      el.style.setProperty('--scroll-p', '0')
-      return undefined
-    }
-
-    let rafId = 0
-
-    const update = () => {
-      rafId = 0
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
-      el.style.setProperty('--scroll-p', progress.toFixed(4))
-    }
-
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (rafId) window.cancelAnimationFrame(rafId)
-    }
-  }, [])
-
   return (
-    <div ref={forestRef} className="forest" aria-hidden="true">
-      <div className="forest__sky" />
-      <div className="forest__sun" />
-      <div className="forest__rays" />
+    <div className="forest" aria-hidden="true">
+      {/* Morning -> Dusk sky cross-fade via --dusk-p */}
+      <div className="forest__sky forest__sky--morning" />
+      <div className="forest__sky forest__sky--dusk" />
+
+      {/* Setting sun silhouette descending behind the trees as --dusk-p grows */}
+      <div className="forest__setting-sun">
+        <div className="forest__sun-aura" />
+        <div className="forest__sun-disc" />
+      </div>
+
+      <div className="forest__rays forest__rays--morning" />
+      <div className="forest__rays forest__rays--dusk" />
+
+      {/* Layered pine silhouettes (Morning + Dusk cross-fade, both zooming with --scroll-p) */}
       <svg className="forest__trees" viewBox="0 0 1440 320" preserveAspectRatio="xMidYMax slice">
-        {layers.map((layer) => (
-          <path key={layer.cls} className={`forest__layer ${layer.cls}`} d={layer.d} />
-        ))}
+        <g className="forest__trees-morning">
+          {layers.map((layer) => (
+            <path key={`m-${layer.cls}`} className={`forest__layer ${layer.cls}`} d={layer.d} />
+          ))}
+        </g>
+        <g className="forest__trees-dusk">
+          {layers.map((layer) => (
+            <path key={`d-${layer.cls}`} className={`forest__layer ${layer.cls}`} d={layer.d} />
+          ))}
+        </g>
       </svg>
+
       <div className="forest__mist forest__mist--a" />
       <div className="forest__mist forest__mist--b" />
       <div className="forest__fireflies">

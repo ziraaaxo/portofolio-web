@@ -2,6 +2,10 @@
    Design tokens — Soft Mid-Tone Misty Forest (see docs/design-reference.md)
    ========================================================================== */
 :root {
+  --scroll-p: 0;
+  --dusk-p: 0;
+
+  /* Morning fallback tokens (for older browsers without color-mix) */
   --bg: #d8e0d4;
   --bg-rgb: 216, 224, 212;
   --bg-2: #cbd5c5;
@@ -52,41 +56,34 @@
   color-scheme: light;
 }
 
-/* Soft golden-hour dusk ambience (mode sore / senja) */
-:root[data-theme='dusk'] {
-  --bg: #dfd1c4;
-  --bg-rgb: 223, 209, 196;
-  --bg-2: #c4b0ac;
-  --bg-2-rgb: 196, 176, 172;
-  --sky-top: #e7cdc0;
-  --surface: #f5efe6;
-  --surface-rgb: 245, 239, 230;
-  --surface-subtle: #ebe1d6;
-  --text: #342926;
-  --text-rgb: 52, 41, 38;
-  --text-2: #62504a;
-  --accent: #8f6b56;
-  --accent-rgb: 143, 107, 86;
-  --accent-hover: #745341;
-  --accent-hover-rgb: 116, 83, 65;
-  --gold: #d99f57;
-  --gold-rgb: 217, 159, 87;
-  --badge-soft-text: #7b4f1d;
-  --blush: #d69d99;
-  --blush-rgb: 214, 157, 153;
-  --border: #c2b0a4;
-  --border-rgb: 194, 176, 164;
-  --fog-1: #cab2ac;
-  --fog-2: #a58d8b;
-  --fog-3: #7d6a66;
-  --fog-3-rgb: 125, 106, 102;
-
-  --sun-core: rgba(255, 214, 168, 0.88);
-  --sun-mid: rgba(242, 184, 152, 0.42);
-  --ray-color: rgba(255, 224, 184, 0.28);
-  --mist-color: rgba(248, 229, 214, 0.6);
-  --firefly-color: #ffe39c;
-  --firefly-glow: rgba(255, 214, 130, 0.82);
+/* Smooth continuous interpolation from Misty Morning (0) -> Golden-Hour Dusk (1) */
+@supports (color: color-mix(in srgb, red, blue 50%)) {
+  :root {
+    --dusk-pct: calc(var(--dusk-p) * 100%);
+    --bg: color-mix(in srgb, #d8e0d4, #dfd1c4 var(--dusk-pct));
+    --bg-2: color-mix(in srgb, #cbd5c5, #c4b0ac var(--dusk-pct));
+    --surface: color-mix(in srgb, #f0eee6, #f5efe6 var(--dusk-pct));
+    --surface-subtle: color-mix(in srgb, #e5eae0, #ebe1d6 var(--dusk-pct));
+    --text: color-mix(in srgb, #2b3329, #342926 var(--dusk-pct));
+    --text-2: color-mix(in srgb, #515c4d, #62504a var(--dusk-pct));
+    --accent: color-mix(in srgb, #6f8756, #8f6b56 var(--dusk-pct));
+    --accent-hover: color-mix(in srgb, #576c42, #745341 var(--dusk-pct));
+    --gold: color-mix(in srgb, #d8b85a, #d99f57 var(--dusk-pct));
+    --badge-soft-text: color-mix(in srgb, #7a6420, #7b4f1d var(--dusk-pct));
+    --blush: color-mix(in srgb, #d8aeaa, #d69d99 var(--dusk-pct));
+    --border: color-mix(in srgb, #b7beb0, #c2b0a4 var(--dusk-pct));
+    --mist-color: color-mix(
+      in srgb,
+      rgba(240, 242, 234, 0.7),
+      rgba(248, 229, 214, 0.6) var(--dusk-pct)
+    );
+    --firefly-color: color-mix(in srgb, #f8edc4, #ffe39c var(--dusk-pct));
+    --firefly-glow: color-mix(
+      in srgb,
+      rgba(248, 237, 196, 0.65),
+      rgba(255, 214, 130, 0.85) var(--dusk-pct)
+    );
+  }
 }
 
 *,

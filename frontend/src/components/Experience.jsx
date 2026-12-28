@@ -1,13 +1,16 @@
-import { experience } from '../data/portfolio'
+import { useLanguage } from '../context/useLanguage'
 import { IconPin } from './Icons'
 import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
 
 export default function Experience() {
+  const { t } = useLanguage()
+  const { experience, experienceSection } = t
+
   return (
     <section className="section" id="experience">
       <div className="container">
-        <SectionHeading eyebrow="Journey" title="Experience & education." />
+        <SectionHeading eyebrow={experienceSection.eyebrow} title={experienceSection.title} />
 
         <ol className="timeline">
           {experience.map((item, i) => (

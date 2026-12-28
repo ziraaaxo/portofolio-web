@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import alienImg from '../assets/alien.png'
-import { contact, projects } from '../data/portfolio'
+import { useLanguage } from '../context/useLanguage'
+import { contact } from '../data/portfolio'
 import { IconArrowRight, IconExternal, IconLock } from './Icons'
 import ProjectModal from './ProjectModal'
 import ProjectThumb from './ProjectThumb'
@@ -8,15 +9,19 @@ import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
 
 export default function Projects() {
-  const [selected, setSelected] = useState(null)
+  const { t } = useLanguage()
+  const { projects, projectsSection, ui } = t
+  const [selectedId, setSelectedId] = useState(null)
+
+  const selected = selectedId ? projects.find((p) => p.id === selectedId) : null
 
   return (
     <section className="section" id="projects">
       <div className="container">
         <SectionHeading
-          eyebrow="Selected work"
-          title="Projects I've brought to life."
-          description="From demand forecasting and RAG assistants to career-matching tools — every project here started with a real problem worth solving."
+          eyebrow={projectsSection.eyebrow}
+          title={projectsSection.title}
+          description={projectsSection.description}
         />
 
         <div className="projects__grid">
@@ -31,7 +36,7 @@ export default function Projects() {
                 <h3 className="project__title">{project.title}</h3>
                 <p className="project__subtitle">{project.subtitle}</p>
                 <p className="project__role">
-                  {project.period} · Role: <strong>{project.role}</strong>
+                  {project.period} · {ui.rolePrefix} <strong>{project.role}</strong>
                 </p>
                 <p className="project__summary">{project.summary}</p>
 
@@ -53,12 +58,16 @@ export default function Projects() {
                 </ul>
 
                 <div className="project__actions">
-                  <button type="button" className="btn btn--primary btn--sm" onClick={() => setSelected(project)}>
-                    Case study <IconArrowRight />
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => setSelectedId(project.id)}
+                  >
+                    {ui.caseStudy} <IconArrowRight />
                   </button>
                   {project.demo && (
                     <a className="btn btn--ghost btn--sm" href={project.demo} target="_blank" rel="noreferrer">
-                      Live demo <IconExternal />
+                      {ui.liveDemo} <IconExternal />
                     </a>
                   )}
                   {!project.repo && project.repoNote && (
@@ -74,21 +83,18 @@ export default function Projects() {
           <Reveal as="article" delay={200} className="card project project--soon">
             <img className="project__alien" src={alienImg} alt="" aria-hidden="true" />
             <div>
-              <p className="eyebrow eyebrow--plain mono">In the works</p>
-              <h3 className="project__title">More projects on the way</h3>
-              <p className="project__summary">
-                I&rsquo;m always tinkering with new ideas in machine learning and AI engineering. Have something
-                interesting in mind? I&rsquo;d love to collaborate.
-              </p>
+              <p className="eyebrow eyebrow--plain mono">{projectsSection.soonEyebrow}</p>
+              <h3 className="project__title">{projectsSection.soonTitle}</h3>
+              <p className="project__summary">{projectsSection.soonText}</p>
               <a className="link-arrow" href={`mailto:${contact.email}`}>
-                Say hello <IconArrowRight />
+                {projectsSection.soonCta} <IconArrowRight />
               </a>
             </div>
           </Reveal>
         </div>
       </div>
 
-      {selected && <ProjectModal project={selected} onClose={() => setSelected(null)} />}
+      {selected && <ProjectModal project={selected} onClose={() => setSelectedId(null)} />}
     </section>
   )
 }

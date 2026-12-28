@@ -1,16 +1,11 @@
 import { useState } from 'react'
-import { awards, certifications, languages, skills } from '../data/portfolio'
+import { useLanguage } from '../context/useLanguage'
+import { certifications } from '../data/portfolio'
 import { IconArrowRight, IconAward, IconBadge, IconExternal, IconGlobe } from './Icons'
 import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
 
 const pipelineOrder = ['data-ocr', 'ai-ml', 'backend']
-
-const stageLabels = {
-  'data-ocr': { step: '01', flow: 'Input & Docs' },
-  'ai-ml': { step: '02', flow: 'Model & Reasoning' },
-  backend: { step: '03', flow: 'Ship & Scale' },
-}
 
 const featuredSkills = new Set([
   'Demand Forecasting',
@@ -24,45 +19,9 @@ const featuredSkills = new Set([
   'Pandas',
 ])
 
-const skillNotes = {
-  'Data Preprocessing & Validation':
-    'Cleaned and normalized real-world pharmacy records across 589 SKUs before modeling.',
-  'Feature Engineering':
-    'Built chronological features and ran ablation to remove data leakage and trend noise.',
-  Pandas: 'My everyday tool for exploring, cleaning, and reshaping tabular datasets.',
-  ChromaDB: 'Powered a 694-document vectorstore for live stock checks and in-app guidance.',
-  'Tesseract OCR': 'Extracted multi-item details from scanned pharmacy invoices automatically.',
-  'Demand Forecasting':
-    'Segmented Fast-Moving, Intermittent, and Zero-Sales SKUs for H+1–H+3 restock advice.',
-  CatBoost: 'Trained calibrated gradient-boosting models producing P50/P80 restock quantiles.',
-  LightGBM: 'Part of my gradient-boosting toolkit for fast experiments on tabular data.',
-  'Deep Learning': 'Learned through structured coursework in the Asah led by Dicoding program.',
-  RAG: 'Combined retrieval with a 4-intent classifier (97.50% unseen test accuracy) for grounded answers.',
-  'Prompt Engineering':
-    'Designing clear instructions so generative AI stays accurate, helpful, and focused.',
-  'WAPE / MAE / RMSE / TVR':
-    'Evaluation metrics I pair with Forecast Bias to measure model reliability across segments.',
-  Python: 'My main language for machine learning, data pipelines, and backend microservices.',
-  'C++': 'Core programming experience strengthening algorithmic and problem-solving fundamentals.',
-  FastAPI: 'Built and served three AI microservices for forecasting, RAG chat, and OCR scanning.',
-  'REST APIs': 'Connecting Python AI services cleanly with React/Vite frontends and web backends.',
-  Modal: 'Hosted serverless FastAPI microservices so AI features run smoothly in the cloud.',
-  'Git & GitHub': 'Version control and team collaboration across capstone and coursework projects.',
-  Vercel: 'Deploying and previewing web frontends quickly and reliably.',
-}
-
-const awardMeta = (text) => {
-  if (text.startsWith('1st')) return { stamp: '1st', tag: 'Olympiad · 2023', tone: 'gold' }
-  if (text.startsWith('2nd')) return { stamp: '2nd', tag: 'Speech', tone: 'accent' }
-  return { stamp: '✦', tag: 'Scholarship', tone: 'blush' }
-}
-
-const languageMeta = {
-  Indonesian: { code: 'ID', filled: 6 },
-  English: { code: 'EN', filled: 5 },
-}
-
 export default function Skills() {
+  const { t } = useLanguage()
+  const { skills, skillsSection, skillNotes, awards, languages, ui } = t
   const [active, setActive] = useState(null)
 
   const stages = pipelineOrder
@@ -70,20 +29,20 @@ export default function Skills() {
     .filter(Boolean)
   const coreGroup = skills.find((g) => g.id === 'core')
 
-  const activeStage = active ? stageLabels[active.stageId] : null
+  const activeStage = active ? skillsSection.stageLabels[active.stageId] : null
 
   return (
     <section className="section" id="skills">
       <div className="container">
         <SectionHeading
-          eyebrow="How I build"
-          title="Skills & tech stack."
-          description="Instead of a plain list, here’s how my tools connect — from raw data and documents, into AI models, out to deployed APIs."
+          eyebrow={skillsSection.eyebrow}
+          title={skillsSection.title}
+          description={skillsSection.description}
         />
 
         <Reveal className="pipeline">
           {stages.map((stage, i) => {
-            const meta = stageLabels[stage.id]
+            const meta = skillsSection.stageLabels[stage.id]
             const isHero = stage.id === 'ai-ml'
             const isStageActive = active?.stageId === stage.id
 
@@ -145,16 +104,14 @@ export default function Skills() {
         <Reveal className={`field-note ${active ? 'has-selection' : ''}`} aria-live="polite">
           <div className="field-note__meta">
             <span className="field-note__kicker mono">
-              {active ? `${activeStage.step} · ${activeStage.flow}` : 'Field note'}
+              {active ? `${activeStage.step} · ${activeStage.flow}` : skillsSection.fieldNoteIdleKicker}
             </span>
             <p className="field-note__name">
-              {active ? active.name : 'Hover or tap any skill above'}
+              {active ? active.name : skillsSection.fieldNoteIdleTitle}
             </p>
           </div>
           <p className="field-note__text">
-            {active
-              ? skillNotes[active.name]
-              : 'See how each tool fits into my real projects — from cleaning 589 pharmacy SKUs to shipping FastAPI microservices on Modal.'}
+            {active ? skillNotes[active.name] : skillsSection.fieldNoteIdleText}
           </p>
         </Reveal>
 
@@ -176,7 +133,7 @@ export default function Skills() {
           <Reveal className="card achievement">
             <div className="achievement__head">
               <h3 className="achievement__title">
-                <IconBadge /> Certifications
+                <IconBadge /> {skillsSection.certificationsTitle}
               </h3>
               <span className="achievement__count mono">{certifications.length}</span>
             </div>
@@ -190,7 +147,7 @@ export default function Skills() {
                     </span>
                     <span className="cert-card__body">
                       <span className="cert-card__title">{c.title}</span>
-                      <span className="cert-card__issuer mono">Dicoding Credential</span>
+                      <span className="cert-card__issuer mono">{ui.dicodingCredential}</span>
                     </span>
                     {c.url && <IconExternal className="cert-card__arrow" />}
                   </>
@@ -218,57 +175,51 @@ export default function Skills() {
           <Reveal delay={80} className="card achievement">
             <div className="achievement__head">
               <h3 className="achievement__title">
-                <IconAward /> Honors & Awards
+                <IconAward /> {skillsSection.awardsTitle}
               </h3>
               <span className="achievement__count mono">{awards.length}</span>
             </div>
 
             <div className="award-cards">
-              {awards.map((a) => {
-                const meta = awardMeta(a)
-                return (
-                  <div key={a} className={`award-card award-card--${meta.tone}`}>
-                    <span className="award-card__stamp mono" aria-hidden="true">
-                      {meta.stamp}
-                    </span>
-                    <span className="award-card__body">
-                      <span className="award-card__tag mono">{meta.tag}</span>
-                      <span className="award-card__title">{a}</span>
-                    </span>
-                  </div>
-                )
-              })}
+              {awards.map((a) => (
+                <div key={a.title} className={`award-card award-card--${a.tone}`}>
+                  <span className="award-card__stamp mono" aria-hidden="true">
+                    {a.stamp}
+                  </span>
+                  <span className="award-card__body">
+                    <span className="award-card__tag mono">{a.tag}</span>
+                    <span className="award-card__title">{a.title}</span>
+                  </span>
+                </div>
+              ))}
             </div>
           </Reveal>
 
           <Reveal delay={160} className="card achievement">
             <div className="achievement__head">
               <h3 className="achievement__title">
-                <IconGlobe /> Languages
+                <IconGlobe /> {skillsSection.languagesTitle}
               </h3>
               <span className="achievement__count mono">{languages.length}</span>
             </div>
 
             <div className="lang-cards">
-              {languages.map((l) => {
-                const meta = languageMeta[l.name] ?? { code: l.name.slice(0, 2).toUpperCase(), filled: 4 }
-                return (
-                  <div key={l.name} className="lang-card">
-                    <div className="lang-card__top">
-                      <span className="lang-card__code">{meta.code}</span>
-                      <div className="lang-card__info">
-                        <span className="lang-card__name">{l.name}</span>
-                        <span className="badge badge--soft">{l.level}</span>
-                      </div>
-                    </div>
-                    <div className="language-dots" aria-hidden="true">
-                      {Array.from({ length: 6 }, (_, i) => (
-                        <span key={i} className={i < meta.filled ? 'is-filled' : ''} />
-                      ))}
+              {languages.map((l) => (
+                <div key={l.name} className="lang-card">
+                  <div className="lang-card__top">
+                    <span className="lang-card__code">{l.code}</span>
+                    <div className="lang-card__info">
+                      <span className="lang-card__name">{l.name}</span>
+                      <span className="badge badge--soft">{l.level}</span>
                     </div>
                   </div>
-                )
-              })}
+                  <div className="language-dots" aria-hidden="true">
+                    {Array.from({ length: 6 }, (_, i) => (
+                      <span key={i} className={i < l.filled ? 'is-filled' : ''} />
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </Reveal>
         </div>

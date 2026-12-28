@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import beeImg from '../assets/bee.png'
 import bunnyImg from '../assets/bunny.png'
 import iconImg from '../assets/icon.png'
-import { contact, profile } from '../data/portfolio'
+import { useLanguage } from '../context/useLanguage'
+import { contact } from '../data/portfolio'
 import { IconCheck, IconCopy, IconDownload, IconMail } from './Icons'
 import Reveal from './Reveal'
 import { socialIcons } from './socialIcons'
@@ -10,6 +11,8 @@ import { socialIcons } from './socialIcons'
 const YEAR = new Date().getFullYear()
 
 export default function Contact() {
+  const { t } = useLanguage()
+  const { profile, contactSection, ui } = t
   const [copied, setCopied] = useState(false)
   const timer = useRef(null)
 
@@ -34,15 +37,11 @@ export default function Contact() {
             <img className="contact__bee" src={beeImg} alt="" aria-hidden="true" />
             <p className="eyebrow eyebrow--center">
               <span className="eyebrow__line" aria-hidden="true" />
-              Get in touch
+              {contactSection.eyebrow}
               <span className="eyebrow__line" aria-hidden="true" />
             </p>
-            <h2 className="contact__title">Let&rsquo;s build something thoughtful together.</h2>
-            <p className="contact__text">
-              I&rsquo;m currently looking for internship opportunities in machine learning and AI engineering.
-              Whether you&rsquo;re reaching out about a role, a project idea, or just want to chat about AI, feel
-              free to drop me a message anytime.
-            </p>
+            <h2 className="contact__title">{contactSection.title}</h2>
+            <p className="contact__text">{contactSection.text}</p>
 
             <div className="contact__email">
               <a className="btn btn--primary" href={`mailto:${contact.email}`}>
@@ -52,12 +51,12 @@ export default function Contact() {
                 type="button"
                 className={`btn btn--ghost btn--icon ${copied ? 'is-copied' : ''}`}
                 onClick={copyEmail}
-                aria-label={copied ? 'Email copied' : 'Copy email address'}
+                aria-label={copied ? ui.emailCopied : ui.copyEmail}
               >
                 {copied ? <IconCheck /> : <IconCopy />}
               </button>
               <span className="sr-only" aria-live="polite">
-                {copied ? 'Email address copied to clipboard' : ''}
+                {copied ? ui.emailCopiedSr : ''}
               </span>
             </div>
 
@@ -80,8 +79,8 @@ export default function Contact() {
                 <a href={profile.cv} download>
                   <IconDownload />
                   <span>
-                    <strong>Resume</strong>
-                    <small>PDF · ATS</small>
+                    <strong>{ui.resume}</strong>
+                    <small>{ui.resumeMeta}</small>
                   </span>
                 </a>
               </li>
@@ -98,10 +97,10 @@ export default function Contact() {
             <span>{profile.name}</span>
           </div>
           <p className="footer__copy">
-            © {YEAR} · Crafted with care in {profile.shortLocation}
+            © {YEAR} · {contactSection.footerText} {profile.shortLocation}
           </p>
           <a className="footer__top" href="#top">
-            Back to top ↑
+            {ui.backToTop}
           </a>
         </div>
       </footer>

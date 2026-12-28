@@ -6,15 +6,22 @@ import Hero from './components/Hero'
 import Navbar from './components/Navbar'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
+import SunSlider from './components/SunSlider'
+import { AmbienceProvider } from './context/AmbienceContext'
+import { LanguageProvider } from './context/LanguageContext'
+import { useLanguage } from './context/useLanguage'
 import './App.css'
 
-function App() {
+function PortfolioLayout() {
+  const { t } = useLanguage()
+
   return (
     <>
       <a className="skip-link" href="#about">
-        Skip to content
+        {t.ui.skipToContent}
       </a>
       <ForestBackground />
+      <SunSlider />
       <Navbar />
       <main>
         <Hero />
@@ -25,6 +32,16 @@ function App() {
         <Contact />
       </main>
     </>
+  )
+}
+
+function App() {
+  return (
+    <LanguageProvider>
+      <AmbienceProvider>
+        <PortfolioLayout />
+      </AmbienceProvider>
+    </LanguageProvider>
   )
 }
 

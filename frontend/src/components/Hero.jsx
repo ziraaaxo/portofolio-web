@@ -1,10 +1,14 @@
 import beeImg from '../assets/bee.png'
 import sparklesImg from '../assets/sparkles.png'
-import { contact, profile } from '../data/portfolio'
+import { useLanguage } from '../context/useLanguage'
+import { contact } from '../data/portfolio'
 import { IconArrowRight, IconDownload, IconPin } from './Icons'
 import { socialIcons } from './socialIcons'
 
 export default function Hero() {
+  const { t } = useLanguage()
+  const { profile, ui } = t
+
   return (
     <section className="hero" id="top">
       <div className="container hero__grid">
@@ -13,7 +17,7 @@ export default function Hero() {
             <span className="dot" aria-hidden="true" />
             {profile.availability}
           </p>
-          <p className="hero__hello">Hi, I&rsquo;m</p>
+          <p className="hero__hello">{profile.hello}</p>
           <h1 className="hero__name">{profile.name}</h1>
           <p className="hero__role">
             <span className="mono">~/</span>
@@ -23,10 +27,10 @@ export default function Hero() {
 
           <div className="hero__actions">
             <a className="btn btn--primary" href="#projects">
-              View Projects <IconArrowRight />
+              {profile.ctaProjects} <IconArrowRight />
             </a>
             <a className="btn btn--ghost" href={profile.cv} download>
-              <IconDownload /> Download CV
+              <IconDownload /> {ui.downloadCv}
             </a>
           </div>
 
@@ -59,16 +63,16 @@ export default function Hero() {
                 <img
                   className="portrait__photo"
                   src={profile.photo}
-                  alt={`Portrait of ${profile.name}`}
+                  alt={ui.portraitAlt}
                   width="1728"
                   height="2302"
                   fetchPriority="high"
                 />
               </div>
               <div className="portrait__caption">
-                <span className="mono">AI Engineer</span>
+                <span className="mono">{profile.role}</span>
                 <span className="portrait__caption-dot" aria-hidden="true" />
-                <span>Informatics @ UNMUL</span>
+                <span>{ui.portraitSub}</span>
               </div>
             </div>
             <span className="portrait__petal portrait__petal--a" aria-hidden="true" />
@@ -77,7 +81,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <a className="hero__scroll" href="#about" aria-label="Scroll to About section">
+      <a className="hero__scroll" href="#about" aria-label={ui.scrollToAbout}>
         <span />
       </a>
     </section>

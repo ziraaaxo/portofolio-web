@@ -1,7 +1,10 @@
 import { useEffect, useRef } from 'react'
+import { useLanguage } from '../context/useLanguage'
 import { IconClose, IconExternal, IconLock } from './Icons'
 
 export default function ProjectModal({ project, onClose }) {
+  const { t } = useLanguage()
+  const { ui } = t
   const panelRef = useRef(null)
   const closeRef = useRef(null)
 
@@ -50,7 +53,7 @@ export default function ProjectModal({ project, onClose }) {
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
-        <button ref={closeRef} type="button" className="modal__close" onClick={onClose} aria-label="Close">
+        <button ref={closeRef} type="button" className="modal__close" onClick={onClose} aria-label={ui.close}>
           <IconClose />
         </button>
 
@@ -62,19 +65,19 @@ export default function ProjectModal({ project, onClose }) {
           <p className="modal__subtitle">{project.subtitle}</p>
           <dl className="modal__facts">
             <div>
-              <dt>Role</dt>
+              <dt>{ui.modalFacts.role}</dt>
               <dd>{project.role}</dd>
             </div>
             <div>
-              <dt>Period</dt>
+              <dt>{ui.modalFacts.period}</dt>
               <dd>{project.period}</dd>
             </div>
             <div>
-              <dt>Context</dt>
+              <dt>{ui.modalFacts.context}</dt>
               <dd>{project.context}</dd>
             </div>
             <div>
-              <dt>Status</dt>
+              <dt>{ui.modalFacts.status}</dt>
               <dd>{project.status}</dd>
             </div>
           </dl>
@@ -90,7 +93,7 @@ export default function ProjectModal({ project, onClose }) {
           {project.roleDetail && <p className="modal__role-detail">{project.roleDetail}</p>}
 
           <div className="modal__problem">
-            <span className="mono">The problem</span>
+            <span className="mono">{ui.theProblem}</span>
             <p>{project.problem}</p>
           </div>
 
@@ -104,7 +107,7 @@ export default function ProjectModal({ project, onClose }) {
           </ol>
 
           <div className="modal__stack">
-            <span className="mono">Tech stack</span>
+            <span className="mono">{ui.techStack}</span>
             <ul className="chip-list chip-list--sm">
               {project.stack.map((tech) => (
                 <li key={tech} className="chip chip--sm">
@@ -118,7 +121,7 @@ export default function ProjectModal({ project, onClose }) {
         <footer className="modal__footer">
           {project.demo && (
             <a className="btn btn--primary btn--sm" href={project.demo} target="_blank" rel="noreferrer">
-              Visit live demo <IconExternal />
+              {ui.visitLiveDemo} <IconExternal />
             </a>
           )}
           {!project.repo && project.repoNote && (
@@ -127,7 +130,7 @@ export default function ProjectModal({ project, onClose }) {
             </span>
           )}
           {!project.demo && !project.repoNote && (
-            <span className="project__note">Live demo and source code aren&rsquo;t publicly available for this project.</span>
+            <span className="project__note">{ui.privateFallback}</span>
           )}
         </footer>
       </div>
