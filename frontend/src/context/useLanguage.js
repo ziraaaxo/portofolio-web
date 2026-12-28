@@ -3,6 +3,7 @@ import { translations } from '../data/portfolio'
 
 export const LanguageContext = createContext({
   lang: 'en',
+  snowBurst: null,
   setLang: () => {},
   toggleLang: () => {},
 })

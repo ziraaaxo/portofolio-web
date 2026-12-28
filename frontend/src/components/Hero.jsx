@@ -1,4 +1,5 @@
 import beeImg from '../assets/bee.png'
+import santaImg from '../assets/santa.png'
 import sparklesImg from '../assets/sparkles.png'
 import { useLanguage } from '../context/useLanguage'
 import { contact } from '../data/portfolio'
@@ -58,6 +59,7 @@ export default function Hero() {
           <div className="portrait">
             <img className="portrait__sparkles" src={sparklesImg} alt="" aria-hidden="true" />
             <img className="portrait__bee" src={beeImg} alt="" aria-hidden="true" />
+            <img className="portrait__santa" src={santaImg} alt="" aria-hidden="true" />
             <div className="portrait__frame">
               <div className="portrait__inner">
                 <img

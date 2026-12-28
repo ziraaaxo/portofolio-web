@@ -59,6 +59,22 @@ const fireflies = Array.from({ length: 14 }, (_, i) => {
   }
 })
 
+// Pure-CSS lightweight falling snowflakes (two depth layers, deterministic)
+const snowflakes = Array.from({ length: 28 }, (_, i) => {
+  const rand = seeded(i * 257 + 43)
+  const near = i >= 18
+  const size = near ? 5.5 + rand() * 3 : 2.5 + rand() * 2.5
+  return {
+    left: `${(rand() * 100).toFixed(1)}%`,
+    size: `${size.toFixed(1)}px`,
+    duration: `${(near ? 8 + rand() * 5 : 13 + rand() * 8).toFixed(1)}s`,
+    delay: `${(rand() * -18).toFixed(1)}s`,
+    drift: `${((rand() - 0.5) * (near ? 80 : 44)).toFixed(0)}px`,
+    opacity: (near ? 0.58 + rand() * 0.28 : 0.32 + rand() * 0.3).toFixed(2),
+    near,
+  }
+})
+
 export default function ForestBackground() {
   return (
     <div className="forest" aria-hidden="true">
@@ -91,6 +107,23 @@ export default function ForestBackground() {
 
       <div className="forest__mist forest__mist--a" />
       <div className="forest__mist forest__mist--b" />
+      <div className="forest__snow">
+        {snowflakes.map((flake, i) => (
+          <span
+            key={i}
+            className={flake.near ? 'is-near' : ''}
+            style={{
+              left: flake.left,
+              width: flake.size,
+              height: flake.size,
+              opacity: flake.opacity,
+              animationDuration: flake.duration,
+              animationDelay: flake.delay,
+              '--snow-drift': flake.drift,
+            }}
+          />
+        ))}
+      </div>
       <div className="forest__fireflies">
         {fireflies.map((f, i) => (
           <span
@@ -106,7 +139,6 @@ export default function ForestBackground() {
           />
         ))}
       </div>
-      <div className="forest__grain" />
     </div>
   )
 }

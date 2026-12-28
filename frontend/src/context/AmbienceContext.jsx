@@ -53,6 +53,8 @@ export function AmbienceProvider({ children }) {
     const root = document.documentElement
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let rafId = 0
+    let lastScrollP = -1
+    let lastDuskP = -1
 
     const apply = () => {
       rafId = 0
@@ -61,9 +63,15 @@ export function AmbienceProvider({ children }) {
       const effectiveScrollP = reducedMotion ? 0 : scrollP
       const duskP = state.mode === 'manual' ? state.value : scrollP
 
-      root.style.setProperty('--scroll-p', effectiveScrollP.toFixed(4))
-      root.style.setProperty('--dusk-p', duskP.toFixed(4))
-      updateMetaTheme(duskP)
+      if (Math.abs(effectiveScrollP - lastScrollP) >= 0.004) {
+        lastScrollP = effectiveScrollP
+        root.style.setProperty('--scroll-p', effectiveScrollP.toFixed(3))
+      }
+      if (Math.abs(duskP - lastDuskP) >= 0.004) {
+        lastDuskP = duskP
+        root.style.setProperty('--dusk-p', duskP.toFixed(3))
+        updateMetaTheme(duskP)
+      }
     }
 
     const onScroll = () => {

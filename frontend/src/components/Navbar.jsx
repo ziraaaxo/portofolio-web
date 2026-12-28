@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import iconImg from '../assets/icon.png'
 import { useLanguage } from '../context/useLanguage'
 import { IconClose, IconDownload, IconMenu } from './Icons'
@@ -8,6 +8,15 @@ export default function Navbar() {
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const toggleRef = useRef(null)
+
+  const handleLangClick = (next) => {
+    const rect = toggleRef.current?.getBoundingClientRect()
+    const origin = rect
+      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
+      : undefined
+    setLang(next, origin)
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -66,12 +75,12 @@ export default function Navbar() {
         </ul>
 
         <div className="nav__actions">
-          <div className="lang-toggle" role="group" aria-label={t.ui.langSwitchAria}>
+          <div ref={toggleRef} className="lang-toggle" role="group" aria-label={t.ui.langSwitchAria}>
             <button
               type="button"
               className={`lang-toggle__btn mono ${lang === 'en' ? 'is-active' : ''}`}
               aria-pressed={lang === 'en'}
-              onClick={() => setLang('en')}
+              onClick={() => handleLangClick('en')}
               title="English"
             >
               EN
@@ -80,7 +89,7 @@ export default function Navbar() {
               type="button"
               className={`lang-toggle__btn mono ${lang === 'id' ? 'is-active' : ''}`}
               aria-pressed={lang === 'id'}
-              onClick={() => setLang('id')}
+              onClick={() => handleLangClick('id')}
               title="Bahasa Indonesia"
             >
               ID

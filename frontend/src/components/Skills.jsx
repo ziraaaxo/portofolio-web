@@ -4,20 +4,9 @@ import { certifications } from '../data/portfolio'
 import { IconArrowRight, IconAward, IconBadge, IconExternal, IconGlobe } from './Icons'
 import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
+import SkillLogo from './SkillLogo'
 
 const pipelineOrder = ['data-ocr', 'ai-ml', 'backend']
-
-const featuredSkills = new Set([
-  'Demand Forecasting',
-  'CatBoost',
-  'RAG',
-  'Python',
-  'FastAPI',
-  'Modal',
-  'ChromaDB',
-  'Tesseract OCR',
-  'Pandas',
-])
 
 export default function Skills() {
   const { t } = useLanguage()
@@ -66,15 +55,17 @@ export default function Skills() {
                   <h3 className="stage__title">{stage.title}</h3>
                   <p className="stage__desc">{stage.tagline}</p>
 
-                  <div className="stage__cloud">
+                  <div className="skill-logo-grid" role="group" aria-label={stage.title}>
                     {stage.items.map((item) => {
                       const isSelected = active?.name === item
-                      const isPrimary = featuredSkills.has(item)
                       return (
                         <button
                           key={item}
                           type="button"
-                          className={`cloud-word ${isPrimary ? 'is-primary' : ''} ${isSelected ? 'is-active' : ''}`}
+                          className={`skill-logo-btn ${isSelected ? 'is-active' : ''}`}
+                          aria-label={item}
+                          aria-pressed={isSelected}
+                          title={item}
                           onMouseEnter={() => setActive({ name: item, stageId: stage.id })}
                           onFocus={() => setActive({ name: item, stageId: stage.id })}
                           onClick={() =>
@@ -83,7 +74,7 @@ export default function Skills() {
                             )
                           }
                         >
-                          {item}
+                          <SkillLogo name={item} />
                         </button>
                       )
                     })}

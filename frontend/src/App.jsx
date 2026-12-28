@@ -6,6 +6,8 @@ import Hero from './components/Hero'
 import Navbar from './components/Navbar'
 import Projects from './components/Projects'
 import Skills from './components/Skills'
+import SnowLoader from './components/SnowLoader'
+import SnowMistOverlay from './components/SnowMistOverlay'
 import SunSlider from './components/SunSlider'
 import { AmbienceProvider } from './context/AmbienceContext'
 import { LanguageProvider } from './context/LanguageContext'
@@ -21,6 +23,8 @@ function PortfolioLayout() {
         {t.ui.skipToContent}
       </a>
       <ForestBackground />
+      <SnowLoader />
+      <SnowMistOverlay />
       <SunSlider />
       <Navbar />
       <main>

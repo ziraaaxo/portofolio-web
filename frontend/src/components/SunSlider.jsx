@@ -17,6 +17,17 @@ export default function SunSlider() {
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [isHorizontal, setIsHorizontal] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 960px)').matches : false,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 960px)')
+    if (!mq) return undefined
+    const onChange = (e) => setIsHorizontal(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   const scheduleHide = useCallback(() => {
     window.clearTimeout(hideTimerRef.current)
@@ -39,10 +50,11 @@ export default function SunSlider() {
     }
   }, [reveal])
 
-  const updateFromClientY = (clientY) => {
+  const updateFromPointer = (clientX, clientY) => {
     const rect = trackRef.current?.getBoundingClientRect()
-    if (!rect || rect.height === 0) return
-    const ratio = (clientY - rect.top) / rect.height
+    if (!rect || rect.width === 0 || rect.height === 0) return
+    const horizontal = rect.width > rect.height
+    const ratio = horizontal ? (clientX - rect.left) / rect.width : (clientY - rect.top) / rect.height
     setManual(Math.min(1, Math.max(0, ratio)))
   }
 
@@ -51,13 +63,13 @@ export default function SunSlider() {
     setDragging(true)
     reveal()
     e.currentTarget.setPointerCapture?.(e.pointerId)
-    updateFromClientY(e.clientY)
+    updateFromPointer(e.clientX, e.clientY)
   }
 
   const onPointerMove = (e) => {
     if (!draggingRef.current) return
     reveal()
-    updateFromClientY(e.clientY)
+    updateFromPointer(e.clientX, e.clientY)
   }
 
   const onPointerUp = (e) => {
@@ -120,7 +132,7 @@ export default function SunSlider() {
           role="slider"
           tabIndex={0}
           aria-label={ui.sliderAria}
-          aria-orientation="vertical"
+          aria-orientation={isHorizontal ? 'horizontal' : 'vertical'}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={isLocked ? Math.round(manualValue * 100) : undefined}
