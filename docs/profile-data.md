@@ -13,7 +13,7 @@
 - **Tagline Singkat (Hero):** AI Engineer who loves building intelligent solutions
 - **Domisili:** Samarinda, Kalimantan Timur, Indonesia
 - **Status Ketersediaan:** Magang
-- **Foto Profil:** `frontend/public/profil.JPEG`
+- **Foto Profil:** `frontend/public/profil.JPG`
 - **File CV (PDF):** `/CV_ATS_Azira_Faradina.pdf`
 
 ### Tentang Saya (About Me)

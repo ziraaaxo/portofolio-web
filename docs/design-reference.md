@@ -37,7 +37,7 @@ Palet dipilih langsung agar harmonis dengan warna pada **foto profil** (hijab *s
 | **Accent utama** | Matcha Sage | `#6F8756` | Tombol utama, highlight aktif, aksen hutan (selaras dengan `frog.png` & `alien.png`) |
 | **Accent utama (hover)** | Deep Moss | `#576C42` | State hover tombol & link penting |
 | **Accent hangat (highlight kecil)** | Soft Butter Gold | `#D8B85A` | Aksen bintang, garis bawah tipis, status badge (selaras dengan `sparkles.png` & `bee.png`) |
-| **Accent pastel (sekunder)** | Dusty Blush | `#D8AEAA` | Detail mungil seperti dekorasi sudut frame/dot (selaras dengan `bunny.png` & warna hijab `profil.JPEG`) |
+| **Accent pastel (sekunder)** | Dusty Blush | `#D8AEAA` | Detail mungil seperti dekorasi sudut frame/dot (selaras dengan `bunny.png` & warna hijab `profil.jpg`) |
 | **Border / Divider** | Soft Bark Taupe | `#B7BEB0` | Garis pemisah tipis & outline kartu |
 | **Silhouette hutan (bg)** | Hazy Pine / Fog Green | `#BCC7B6` / `#AAB8A4` / `#95A58E` | Lapisan siluet pohon hutan dari jauh ke dekat (opasitas rendah) |
 
@@ -57,7 +57,7 @@ Dirancang sebagai **single-page landing page** yang mengalir mulus:
 - [x] **Navbar:** Floating pill transparan lembut (*soft frosted cream-sage* dengan border tipis) berisi ikon bunga (`icon.png`) + nama **Azira**, link section (`About`, `Projects`, `Experience`, `Skills`, `Contact`), dan tombol download CV.
 - [x] **Hero Section:**
   - Kiri: sapaan kecil, nama **Azira Faradina**, role **AI Engineer**, tagline *"AI Engineer who loves building intelligent solutions"*, status *Available for Internship*, tombol CTA (`View Projects` & `Contact Me` / `Download CV`).
-  - Kanan: **Frame khusus foto profil** (`/profil.JPEG`) berbentuk *soft arch* atau *rounded polaroid card* berlatar `#F0EEE6` dengan double border tipis sage/taupe, bayangan halus, serta aksen stiker kecil yang tidak menutupi wajah (`sparkles.png` di sudut atas dan sentuhan kecil di sudut bawah).
+  - Kanan: **Frame khusus foto profil** (`/profil.JPG`) berbentuk *soft arch* atau *rounded polaroid card* berlatar `#F0EEE6` dengan double border tipis sage/taupe, bayangan halus, serta aksen stiker kecil yang tidak menutupi wajah (`sparkles.png` di sudut atas dan sentuhan kecil di sudut bawah).
   - Latar belakang: siluet hutan anime berlapis (*subtle misty trees* + cahaya lembut).
 - [x] **About / Ringkasan:** Bio singkat dari `profile-data.md` dalam kartu `#F0EEE6` dengan aksen *highlight* ringkas (Kampus, GPA `3.82`, Fokus AI/ML, Domisili Samarinda) + stiker `frog.png` mungil sebagai teman duduk di tepi kartu.
 - [x] **Projects / Karya:** Grid kartu bersih (2 project utama: *Apotek Afhiat Farma* & *KarirMatch*) dengan badge kategori, tech stack pill, tautan Demo/Repo, dan **modal/drawer detail project** (menampilkan Masalah, Solusi, Detail Teknis, Hasil). Aksen kecil `alien.png` di sekitar header section atau empty/coming-soon card.
@@ -74,7 +74,7 @@ Berikut seluruh aset yang sudah ada di proyek dan cara memanfaatkannya agar teta
 | File Aset | Ukuran & Mode | Karakter Visual | Rencana Penempatan di Web |
 |-----------|---------------|-----------------|---------------------------|
 | `frontend/src/assets/icon.png` | 360×360, RGB | Bunga daisy putih bertengah kuning mentega lembut dengan 2 daun hijau sage & outline cokelat hangat | **Favicon web** (disalin versi transparannya ke `frontend/public/`), **logo kecil di Navbar** di samping nama *Azira*, serta pemisah dekoratif kecil di footer |
-| `frontend/public/profil.JPEG` | 1728×2302 (3:4), RGB | Foto portrait formal ramah, hijab *soft blush*, kacamata *gold-trimmed*, baju hitam, background putih polos | **Hero Portrait Frame** (rasio `3/4` atau `4/5`, `object-cover object-top` di dalam bingkai *soft arch* / *rounded polaroid* `#F0EEE6` agar background putihnya terlihat alami) |
+| `frontend/public/profil.JPG` | 1728×2302 (3:4), RGB | Foto portrait formal ramah, hijab *soft blush*, kacamata *gold-trimmed*, baju hitam, background putih polos | **Hero Portrait Frame** (rasio `3/4` atau `4/5`, `object-cover object-top` di dalam bingkai *soft arch* / *rounded polaroid* `#F0EEE6` agar background putihnya terlihat alami) |
 | `frontend/src/assets/sparkles.png` | 675×1200, RGB | 3 bintang 4-sudut cat tangan warna kuning mentega lembut | Aksen kecil di sudut luar **frame foto profil** atau di dekat judul Hero (berkilau/pulse sangat halus) |
 | `frontend/src/assets/bunny.png` | 480×480, RGB | Kelinci *pixel art* sedang tidur, putih & pink pastel beroutline cokelat mauve | Duduk manis di **atas divider Footer / Contact card** atau sudut kartu *About* |
 | `frontend/src/assets/bee.png` | 688×769, RGB | Lebah crayon pastel kuning lembut, garis cokelat, sayap biru muda | Elemen melayang pelan (*gentle float*) berukuran kecil di area **Hero** atau **Contact**, seolah menyusuri suasana hutan |
@@ -107,7 +107,7 @@ Berikut seluruh aset yang sudah ada di proyek dan cara memanfaatkannya agar teta
 ---
 
 ## 9. Checklist Aset
-- [x] Foto profil (`frontend/public/profil.JPEG`)
+- [x] Foto profil (`frontend/public/profil.JPG`)
 - [x] Ikon / logo & favicon web (`frontend/src/assets/icon.png`)
 - [x] Aset stiker dekoratif (`sparkles.png`, `bunny.png`, `bee.png`, `alien.png`, `frog.png` di `frontend/src/assets/`)
 - [x] **Opsional:** Hapus background putih (*flood-fill*) pada 6 file PNG & rapikan crop `sparkles.png`, serta salin versi transparan `icon.png` ke `frontend/public/` sebagai favicon
