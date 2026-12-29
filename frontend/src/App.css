@@ -116,18 +116,16 @@
   bottom: 0;
   width: 100%;
   height: clamp(220px, 42vh, 440px);
-  overflow: visible;
+  overflow: hidden;
 }
 
 .forest__trees-dusk {
   opacity: var(--dusk-p);
-  will-change: opacity;
 }
 
 .forest__layer {
   transform-box: view-box;
   transform-origin: 720px 320px;
-  will-change: transform, opacity;
 }
 
 .forest__trees-morning .forest__layer--far {
@@ -311,7 +309,6 @@
     left 0.85s var(--ease),
     transform 0.95s var(--ease),
     opacity 0.6s var(--ease);
-  will-change: top, left, transform, opacity;
 }
 
 .snow-loader.is-sunrise .snow-loader__sun-wrap {
@@ -3711,11 +3708,69 @@
 }
 
 @media (max-width: 640px) {
-  /* Lighten GPU layer count on mobile browsers to prevent memory reloads */
+  /* Lighten GPU layer & composite memory budget on mobile browsers */
   .forest__rays,
-  .forest__snow span:nth-child(even),
-  .snow-loader__storm span:nth-child(even) {
+  .forest__mist--b,
+  .forest__snow span:nth-child(n + 11),
+  .forest__fireflies span:nth-child(even),
+  .snow-loader__storm span:nth-child(n + 15) {
     display: none;
+  }
+
+  .forest__sky--dusk,
+  .forest__setting-sun,
+  .snow-loader__char,
+  .sun-rail__thumb,
+  .deer-flight__puff,
+  .deer-flight__mover,
+  .deer-flight__bob,
+  .deer-flight__deer,
+  .deer-flight__flake {
+    will-change: auto;
+  }
+
+  .forest__sun-aura {
+    width: 52vmax;
+    height: 52vmax;
+    margin: -26vmax 0 0 -26vmax;
+  }
+
+  .snow-loader__glow {
+    width: 48vmax;
+    height: 48vmax;
+    margin: -24vmax 0 0 -24vmax;
+  }
+
+  .forest__sun-disc {
+    box-shadow: 0 0 36px 8px rgba(255, 224, 158, 0.45);
+  }
+
+  .forest__mist--a {
+    animation: none;
+  }
+
+  .forest__fireflies span {
+    box-shadow: none;
+  }
+
+  .nav__inner {
+    background: rgba(var(--surface-rgb), 0.92);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .modal {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .portrait__bee,
+  .portrait__santa,
+  .about__frog,
+  .project__alien,
+  .contact__bee,
+  .sun-rail__thumb img {
+    filter: none;
   }
 
   .deer-flight {

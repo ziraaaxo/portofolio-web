@@ -114,6 +114,12 @@ body {
     color 0.55s var(--ease);
 }
 
+@media (max-width: 640px) {
+  body {
+    transition: none;
+  }
+}
+
 img,
 svg {
   display: block;
