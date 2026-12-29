@@ -734,11 +734,12 @@
 
 .nav__links a:not(.btn) {
   display: block;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 999px;
   color: var(--text-2);
   font-size: 14.5px;
   font-weight: 500;
+  white-space: nowrap;
   transition:
     background-color 0.2s var(--ease),
     color 0.2s var(--ease);
@@ -2922,12 +2923,14 @@
 
 .cred-stage__watermark {
   position: absolute;
-  right: 16px;
-  bottom: -24px;
-  font-size: clamp(7.5rem, 13vw, 10.5rem);
+  right: 22px;
+  bottom: 12px;
+  font-family: var(--font-heading);
+  font-size: clamp(4.25rem, 6.8vw, 5.5rem);
   font-weight: 700;
-  line-height: 0.9;
-  color: rgba(var(--accent-rgb), 0.08);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: rgba(var(--accent-rgb), 0.13);
   pointer-events: none;
   user-select: none;
   z-index: 0;
@@ -3306,22 +3309,50 @@
   transform: translate3d(0, 34px, 0) scale(0.83);
   opacity: 0;
   pointer-events: none;
+  transition: none;
 }
 
-.cert-card-deck.is-fly-left {
-  transform: translate3d(-125%, 18px, 0) rotate(-15deg) !important;
-  opacity: 0;
-  transition:
-    transform 0.24s ease-in,
-    opacity 0.22s ease-in;
+.cert-card-deck.is-exiting-left {
+  z-index: 8;
+  pointer-events: none;
+  animation: cert-exit-left 0.28s ease-in forwards;
 }
 
-.cert-card-deck.is-fly-right {
-  transform: translate3d(125%, 18px, 0) rotate(15deg) !important;
-  opacity: 0;
-  transition:
-    transform 0.24s ease-in,
-    opacity 0.22s ease-in;
+.cert-card-deck.is-exiting-right {
+  z-index: 8;
+  pointer-events: none;
+  animation: cert-exit-right 0.28s ease-in forwards;
+}
+
+@keyframes cert-exit-left {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(-115%, 16px, 0) rotate(-14deg) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes cert-exit-right {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(115%, 16px, 0) rotate(14deg) scale(0.96);
+    opacity: 0;
+  }
+}
+
+.cert-stack {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.cert-stack.is-dragging {
+  cursor: grabbing;
 }
 
 .cert-fan__top {

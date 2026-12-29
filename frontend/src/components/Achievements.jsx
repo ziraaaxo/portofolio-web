@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage } from '../context/useLanguage'
 import { certifications } from '../data/portfolio'
 import { IconAward, IconBadge, IconCheck, IconExternal, IconGlobe } from './Icons'
@@ -6,42 +6,87 @@ import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 34
-const SWIPE_THRESHOLD = 68
+const SWIPE_THRESHOLD = 56
+const AUTO_SWIPE_MS = 3000
+const EXIT_MS = 280
 
 export default function Achievements() {
   const { t } = useLanguage()
   const { skillsSection, achievementsSection, awards, languages, ui } = t
   const [activeLang, setActiveLang] = useState(null)
 
-  // Manual swipeable certificate stack state
+  // Glitch-free swipeable certificate stack state
   const [topIndex, setTopIndex] = useState(0)
   const [dragX, setDragX] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
-  const [flyingDir, setFlyingDir] = useState(0)
+  const [exiting, setExiting] = useState(null) // { idx, dir }
+  const [isPaused, setIsPaused] = useState(false)
+  const busyRef = useRef(false)
   const pointerRef = useRef(null)
-  const flyTimerRef = useRef(null)
+  const animTimerRef = useRef(null)
 
   const totalCerts = certifications.length
   const [featuredAward, ...otherAwards] = awards
 
-  useEffect(() => () => window.clearTimeout(flyTimerRef.current), [])
+  useEffect(() => () => window.clearTimeout(animTimerRef.current), [])
 
-  const triggerSwipe = (dir) => {
-    if (flyingDir !== 0) return
+  const goStep = useCallback(
+    (step) => {
+      if (busyRef.current) return
+      busyRef.current = true
+      setIsDragging(false)
+      setDragX(0)
+
+      const currIdx = topIndex
+      const nextIdx = (currIdx + step + totalCerts) % totalCerts
+      // Update topIndex immediately so the card underneath glides up with zero delay
+      setExiting({ idx: currIdx, dir: step > 0 ? -1 : 1 })
+      setTopIndex(nextIdx)
+
+      window.clearTimeout(animTimerRef.current)
+      animTimerRef.current = window.setTimeout(() => {
+        setExiting(null)
+        busyRef.current = false
+      }, EXIT_MS)
+    },
+    [topIndex, totalCerts],
+  )
+
+  const jumpToCert = (targetIdx) => {
+    if (busyRef.current || targetIdx === topIndex) return
+    busyRef.current = true
     setIsDragging(false)
     setDragX(0)
-    setFlyingDir(dir)
-    window.clearTimeout(flyTimerRef.current)
-    flyTimerRef.current = window.setTimeout(() => {
-      setTopIndex((prev) => (dir < 0 ? (prev + 1) % totalCerts : (prev - 1 + totalCerts) % totalCerts))
-      setFlyingDir(0)
-    }, 240)
+    const dir = targetIdx > topIndex ? -1 : 1
+    setExiting({ idx: topIndex, dir })
+    setTopIndex(targetIdx)
+    window.clearTimeout(animTimerRef.current)
+    animTimerRef.current = window.setTimeout(() => {
+      setExiting(null)
+      busyRef.current = false
+    }, EXIT_MS)
   }
 
-  const onCardPointerDown = (e) => {
-    if (flyingDir !== 0) return
+  // Auto-swipe certificates every 3s; pause while hovering/dragging/tab hidden
+  useEffect(() => {
+    if (isPaused || isDragging || exiting) return undefined
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+    const id = window.setInterval(() => {
+      if (!document.hidden) goStep(1)
+    }, AUTO_SWIPE_MS)
+    return () => window.clearInterval(id)
+  }, [isPaused, isDragging, exiting, goStep])
+
+  const onStackPointerDown = (e) => {
+    if (e.button !== undefined && e.button !== 0) return
     if (e.target.closest('a, button')) return
-    pointerRef.current = { id: e.pointerId, startX: e.clientX, startY: e.clientY, locked: false }
+    if (busyRef.current) return
+    pointerRef.current = {
+      id: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      locked: false,
+    }
     try {
       e.currentTarget.setPointerCapture(e.pointerId)
     } catch {
@@ -49,7 +94,7 @@ export default function Achievements() {
     }
   }
 
-  const onCardPointerMove = (e) => {
+  const onStackPointerMove = (e) => {
     const p = pointerRef.current
     if (!p || p.id !== e.pointerId) return
     const dx = e.clientX - p.startX
@@ -68,7 +113,7 @@ export default function Achievements() {
     setDragX(dx)
   }
 
-  const onCardPointerUp = (e) => {
+  const onStackPointerUp = (e) => {
     const p = pointerRef.current
     if (!p || p.id !== e.pointerId) return
     pointerRef.current = null
@@ -83,23 +128,34 @@ export default function Achievements() {
     const dy = e.clientY - p.startY
     setIsDragging(false)
     if (p.locked) {
-      if (Math.abs(dx) >= SWIPE_THRESHOLD) triggerSwipe(dx < 0 ? -1 : 1)
-      else setDragX(0)
+      if (Math.abs(dx) >= SWIPE_THRESHOLD) {
+        goStep(dx < 0 ? 1 : -1)
+      } else {
+        setDragX(0)
+      }
       return
     }
-    // Simple tap/click directly on the card flips smoothly to the next certificate
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
-      triggerSwipe(-1)
+    // Tap left side of the stack for previous, center/right for next
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
+      goStep(relX < 0.35 ? -1 : 1)
     }
+  }
+
+  const onStackPointerCancel = () => {
+    pointerRef.current = null
+    setIsDragging(false)
+    setDragX(0)
   }
 
   const onStackKeyDown = (e) => {
     if (e.key === 'ArrowRight') {
       e.preventDefault()
-      triggerSwipe(-1)
+      goStep(1)
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault()
-      triggerSwipe(1)
+      goStep(-1)
     }
   }
 
@@ -114,9 +170,9 @@ export default function Achievements() {
         <div className="cred-bento">
           {/* Top split stage: Swipeable Certifications Deck (left) + Luxury Awards Podium (right) */}
           <div className="cred-bento__top">
-            {/* Left stage: Manual Swipeable Diploma Stack */}
+            {/* Left stage: Swipeable Diploma Stack */}
             <Reveal className="cred-stage cred-stage--certs" onKeyDown={onStackKeyDown}>
-              <span className="cred-stage__watermark mono" aria-hidden="true">
+              <span className="cred-stage__watermark" aria-hidden="true">
                 {String(topIndex + 1).padStart(2, '0')}
               </span>
 
@@ -129,13 +185,25 @@ export default function Achievements() {
 
               <div className="cert-stack-wrap">
                 <div
-                  className="cert-stack"
+                  className={`cert-stack${isDragging ? ' is-dragging' : ''}`}
                   role="region"
                   aria-label={skillsSection.certificationsTitle}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'touch') setIsPaused(true)
+                  }}
+                  onPointerLeave={(e) => {
+                    if (e.pointerType !== 'touch') setIsPaused(false)
+                  }}
+                  onPointerDown={onStackPointerDown}
+                  onPointerMove={onStackPointerMove}
+                  onPointerUp={onStackPointerUp}
+                  onPointerCancel={onStackPointerCancel}
                 >
                   {certifications.map((c, idx) => {
+                    const isExiting = exiting?.idx === idx
+                    const exitDir = isExiting ? exiting.dir : 0
                     const relPos = (idx - topIndex + totalCerts) % totalCerts
-                    const isTop = relPos === 0
+                    const isTop = relPos === 0 && !isExiting
                     const visibleDepth = Math.min(relPos, 3)
 
                     const cardStyle =
@@ -146,24 +214,20 @@ export default function Achievements() {
                           }
                         : undefined
 
+                    const stateClass = isExiting
+                      ? exitDir < 0
+                        ? 'is-exiting-left'
+                        : 'is-exiting-right'
+                      : relPos > 3
+                        ? 'is-hidden'
+                        : `is-pos-${visibleDepth}`
+
                     return (
                       <article
                         key={c.title}
-                        className={`cert-card-deck is-pos-${visibleDepth}${relPos > 3 ? ' is-hidden' : ''}${isTop && isDragging ? ' is-dragging' : ''}${isTop && flyingDir < 0 ? ' is-fly-left' : ''}${isTop && flyingDir > 0 ? ' is-fly-right' : ''}`}
+                        className={`cert-card-deck ${stateClass}${isTop && isDragging ? ' is-dragging' : ''}`}
                         style={cardStyle}
                         aria-hidden={!isTop}
-                        onPointerDown={isTop ? onCardPointerDown : undefined}
-                        onPointerMove={isTop ? onCardPointerMove : undefined}
-                        onPointerUp={isTop ? onCardPointerUp : undefined}
-                        onPointerCancel={
-                          isTop
-                            ? () => {
-                                pointerRef.current = null
-                                setIsDragging(false)
-                                setDragX(0)
-                              }
-                            : undefined
-                        }
                       >
                         <div className="cert-fan__top">
                           <span className="cert-fan__seal mono">
@@ -211,9 +275,7 @@ export default function Achievements() {
                       className={`cert-stack__dot ${i === topIndex ? 'is-active' : ''}`}
                       aria-label={c.title}
                       aria-current={i === topIndex ? 'true' : undefined}
-                      onClick={() => {
-                        if (flyingDir === 0) setTopIndex(i)
-                      }}
+                      onClick={() => jumpToCert(i)}
                     />
                   ))}
                 </div>

@@ -104,7 +104,7 @@ export const translations = {
       privateFallback: "Live demo and source code aren't publicly available for this project.",
       dicodingCredential: 'Dicoding Credential',
       openCredential: 'Open credential',
-      swipeCertHint: 'Tap or swipe card',
+      swipeCertHint: 'Tap or swipe',
       portraitAlt: 'Portrait of Azira Faradina',
       portraitSub: 'Informatics @ UNMUL',
     },
@@ -113,6 +113,7 @@ export const translations = {
       { id: 'projects', label: 'Projects' },
       { id: 'experience', label: 'Experience' },
       { id: 'skills', label: 'Skills' },
+      { id: 'achievements', label: 'Credentials' },
       { id: 'contact', label: 'Contact' },
     ],
     profile: {
@@ -447,7 +448,7 @@ export const translations = {
       privateFallback: 'Live demo dan kode sumber proyek ini bersifat tertutup.',
       dicodingCredential: 'Sertifikat Dicoding',
       openCredential: 'Buka sertifikat',
-      swipeCertHint: 'Klik atau geser kartu',
+      swipeCertHint: 'Tap atau geser',
       portraitAlt: 'Foto Azira Faradina',
       portraitSub: 'Informatika @ UNMUL',
     },
@@ -456,6 +457,7 @@ export const translations = {
       { id: 'projects', label: 'Proyek' },
       { id: 'experience', label: 'Pengalaman' },
       { id: 'skills', label: 'Keahlian' },
+      { id: 'achievements', label: 'Pencapaian' },
       { id: 'contact', label: 'Kontak' },
     ],
     profile: {
