@@ -66,8 +66,8 @@ export default function Hero() {
                   className="portrait__photo"
                   src={profile.photo}
                   alt={ui.portraitAlt}
-                  width="1728"
-                  height="2302"
+                  width="960"
+                  height="1280"
                   fetchPriority="high"
                 />
               </div>

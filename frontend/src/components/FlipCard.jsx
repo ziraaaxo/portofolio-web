@@ -51,7 +51,12 @@ export default function FlipCard({
   ariaLabel = 'Flip card',
   className = '',
 }) {
-  const reduce = useReducedMotion()
+  const reduceMotion = useReducedMotion()
+  const [isTouch, setIsTouch] = useState(() =>
+    typeof window !== 'undefined' ? Boolean(window.matchMedia?.('(hover: none) and (pointer: coarse)').matches) : false,
+  )
+  // Avoid heavy 3D preserve-3d + scrollable-backface WebKit crashes on mobile/touch browsers
+  const flatMode = reduceMotion || isTouch
   const controlled = flipped !== undefined
   const [inner, setInner] = useState(defaultFlipped)
   const [dragging, setDragging] = useState(false)
@@ -61,6 +66,18 @@ export default function FlipCard({
   const grip = useRef(null)
   const spin = useRef(null)
   const target = useRef(shown ? 180 : 0)
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(hover: none) and (pointer: coarse)')
+    if (!mq) return undefined
+    const onChange = (e) => setIsTouch(e.matches)
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    }
+    mq.addListener?.(onChange)
+    return () => mq.removeListener?.(onChange)
+  }, [])
 
   useEffect(() => {
     shownRef.current = shown
@@ -87,7 +104,7 @@ export default function FlipCard({
   const settle = (to, velocity, instant) => {
     spin.current?.stop()
     target.current = to
-    if (instant || reduce) turn.jump(to)
+    if (instant || flatMode) turn.jump(to)
     else spin.current = animate(turn, to, { type: 'spring', stiffness, damping, velocity, restDelta: 0.05 })
     const next = isBack(to)
     if (next === shownRef.current) return
@@ -113,7 +130,7 @@ export default function FlipCard({
     const base = target.current
     spin.current?.stop()
     target.current = isBack(base) ? base - 180 : base + 180
-    if (reduce) turn.jump(target.current)
+    if (flatMode) turn.jump(target.current)
     else spin.current = animate(turn, target.current, { type: 'spring', stiffness, damping, restDelta: 0.05 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flipped])
@@ -121,9 +138,9 @@ export default function FlipCard({
   useEffect(() => () => spin.current?.stop(), [])
 
   useEffect(() => {
-    if (disabled || reduce || !tilt) rest()
+    if (disabled || flatMode || !tilt) rest()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [disabled, reduce, tilt])
+  }, [disabled, flatMode, tilt])
 
   const isInteractiveTarget = (el) =>
     el instanceof Element && Boolean(el.closest('a[href], button:not(.flip-card-root-btn)'))
@@ -146,7 +163,7 @@ export default function FlipCard({
       slop: e.pointerType === 'touch' ? SLOP.coarse : SLOP.fine,
       hist: [],
     }
-    if (!reduce) lift.set(0.985)
+    if (!flatMode) lift.set(0.985)
   }
 
   const onPointerMove = (e) => {
@@ -154,7 +171,7 @@ export default function FlipCard({
     if (g && g.id === e.pointerId) {
       const d = axis === 'x' ? e.clientY - g.y : e.clientX - g.x
       if (!g.moved) {
-        if (Math.abs(d) < g.slop || !draggable || reduce) return
+        if (Math.abs(d) < g.slop || !draggable || flatMode) return
         g.moved = true
         setDragging(true)
         lift.set(hoverScale)
@@ -171,7 +188,7 @@ export default function FlipCard({
       while (g.hist.length > 2 && now - g.hist[0].t > HISTORY_MS) g.hist.shift()
       return
     }
-    if (!tilt || reduce || disabled || e.pointerType === 'touch') return
+    if (!tilt || flatMode || disabled || e.pointerType === 'touch') return
     const r = e.currentTarget.getBoundingClientRect()
     const px = clamp((e.clientX - r.left) / r.width, 0, 1)
     const py = clamp((e.clientY - r.top) / r.height, 0, 1)
@@ -193,7 +210,7 @@ export default function FlipCard({
     }
     setDragging(false)
     if (e.pointerType === 'touch' || !rootRef.current?.matches(':hover')) rest()
-    else if (!reduce) lift.set(hoverScale)
+    else if (!flatMode) lift.set(hoverScale)
     if (!g.moved) {
       if (!cancelled && flipOnClick) flip(false)
       else settle(target.current, 0, false)
@@ -239,17 +256,17 @@ export default function FlipCard({
       aria-disabled={disabled || undefined}
       className={`flip-card${className ? ` ${className}` : ''}`}
       data-axis={axis}
-      data-draggable={draggable && !disabled && !reduce ? '' : undefined}
+      data-draggable={draggable && !disabled && !flatMode ? '' : undefined}
       data-dragging={dragging ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
-      data-fade={reduce ? (shown ? 'back' : 'front') : undefined}
+      data-fade={flatMode ? (shown ? 'back' : 'front') : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => release(e, false)}
       onPointerCancel={(e) => release(e, true)}
       onLostPointerCapture={(e) => release(e, true)}
       onPointerEnter={(e) => {
-        if (!reduce && !disabled && e.pointerType !== 'touch') lift.set(hoverScale)
+        if (!flatMode && !disabled && e.pointerType !== 'touch') lift.set(hoverScale)
       }}
       onPointerLeave={() => {
         if (!grip.current) rest()
@@ -268,21 +285,21 @@ export default function FlipCard({
         '--fc-glare': glareOpacity,
       }}
     >
-      {shadow ? (
+      {shadow && !flatMode ? (
         <motion.span
           className="flip-card__shadow"
           aria-hidden="true"
           style={axis === 'x' ? { scaleY: spread, opacity: shade } : { scaleX: spread, opacity: shade }}
         />
       ) : null}
-      <motion.div className="flip-card__rotor" style={reduce ? undefined : rotorStyle}>
+      <motion.div className="flip-card__rotor" style={flatMode ? undefined : rotorStyle}>
         <div className="flip-card__face flip-card__face--front" aria-hidden={shown} inert={shown}>
           {front}
-          {glare ? <span className="flip-card__glare" aria-hidden="true" /> : null}
+          {glare && !flatMode ? <span className="flip-card__glare" aria-hidden="true" /> : null}
         </div>
         <div className="flip-card__face flip-card__face--back" aria-hidden={!shown} inert={!shown}>
           {back}
-          {glare ? <span className="flip-card__glare" aria-hidden="true" /> : null}
+          {glare && !flatMode ? <span className="flip-card__glare" aria-hidden="true" /> : null}
         </div>
       </motion.div>
     </div>

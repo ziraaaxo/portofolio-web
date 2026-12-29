@@ -25,8 +25,12 @@ export default function SunSlider() {
     const mq = window.matchMedia?.('(max-width: 960px)')
     if (!mq) return undefined
     const onChange = (e) => setIsHorizontal(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    }
+    mq.addListener?.(onChange)
+    return () => mq.removeListener?.(onChange)
   }, [])
 
   const scheduleHide = useCallback(() => {

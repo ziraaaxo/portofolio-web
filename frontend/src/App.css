@@ -65,7 +65,6 @@
     0 0 42px 12px rgba(255, 224, 158, 0.55),
     0 0 110px 28px rgba(246, 192, 132, 0.35);
   opacity: calc(0.75 + var(--dusk-p) * 0.22);
-  transition: filter 0.3s linear;
 }
 
 @supports (color: color-mix(in srgb, red, blue 50%)) {
@@ -216,7 +215,6 @@
   animation-name: snow-fall;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: transform;
 }
 
 .forest__snow span.is-near {
@@ -283,7 +281,6 @@
   animation-name: storm-rush;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
-  will-change: transform;
 }
 
 .snow-loader__storm span.is-streak {
@@ -1440,13 +1437,6 @@
   width: 100%;
   background: var(--surface);
   color: var(--text);
-}
-
-.flip-face--front {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(var(--border-rgb), 0.75) transparent;
 }
 
 .flip-face--front .thumb {
@@ -3721,6 +3711,13 @@
 }
 
 @media (max-width: 640px) {
+  /* Lighten GPU layer count on mobile browsers to prevent memory reloads */
+  .forest__rays,
+  .forest__snow span:nth-child(even),
+  .snow-loader__storm span:nth-child(even) {
+    display: none;
+  }
+
   .deer-flight {
     --deer-dur: 1.8s;
   }
