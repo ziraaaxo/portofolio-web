@@ -14,8 +14,8 @@ function getInitialLang() {
 
 export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(getInitialLang)
-  const [snowBurst, setSnowBurst] = useState(null)
-  const burstIdRef = useRef(0)
+  const [langTransition, setLangTransition] = useState(null)
+  const seqRef = useRef(0)
   const swapTimerRef = useRef(null)
   const clearTimerRef = useRef(null)
 
@@ -36,12 +36,13 @@ export function LanguageProvider({ children }) {
     () => () => {
       window.clearTimeout(swapTimerRef.current)
       window.clearTimeout(clearTimerRef.current)
+      delete document.documentElement.dataset.langSwitching
     },
     [],
   )
 
   const setLang = useCallback(
-    (next, origin) => {
+    (next) => {
       if (next !== 'en' && next !== 'id') return
       if (next === lang) return
 
@@ -51,34 +52,35 @@ export function LanguageProvider({ children }) {
         return
       }
 
-      // Launch the flying reindeer from the language toggle button
+      // Trigger a calm page-turn mist sheen + content fade + locale indicator
       window.clearTimeout(swapTimerRef.current)
       window.clearTimeout(clearTimerRef.current)
-      burstIdRef.current += 1
-      const x = typeof origin?.x === 'number' ? origin.x : window.innerWidth * 0.72
-      const y = typeof origin?.y === 'number' ? origin.y : 42
-      setSnowBurst({ key: burstIdRef.current, x, y })
+      seqRef.current += 1
+      document.documentElement.dataset.langSwitching = 'true'
+      setLangTransition({
+        key: seqRef.current,
+        target: next,
+        direction: next === 'id' ? 'forward' : 'back',
+      })
 
       swapTimerRef.current = window.setTimeout(() => {
         setLangState(next)
-      }, 260)
+        delete document.documentElement.dataset.langSwitching
+      }, 210)
 
       clearTimerRef.current = window.setTimeout(() => {
-        setSnowBurst(null)
-      }, 2400)
+        setLangTransition(null)
+      }, 1150)
     },
     [lang],
   )
 
-  const toggleLang = useCallback(
-    (origin) => {
-      setLang(lang === 'en' ? 'id' : 'en', origin)
-    },
-    [lang, setLang],
-  )
+  const toggleLang = useCallback(() => {
+    setLang(lang === 'en' ? 'id' : 'en')
+  }, [lang, setLang])
 
   return (
-    <LanguageContext.Provider value={{ lang, snowBurst, setLang, toggleLang }}>
+    <LanguageContext.Provider value={{ lang, langTransition, setLang, toggleLang }}>
       {children}
     </LanguageContext.Provider>
   )

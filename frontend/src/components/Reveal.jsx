@@ -15,10 +15,25 @@ export default function Reveal({ as: Tag = 'div', delay = 0, className = '', chi
           observer.disconnect()
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
+      { threshold: 0.06, rootMargin: '0px 0px -16px 0px' },
     )
     observer.observe(node)
-    return () => observer.disconnect()
+
+    const onNavJump = (e) => {
+      const targetY = e.detail?.targetY
+      if (typeof targetY !== 'number') return
+      const rectTop = node.getBoundingClientRect().top + window.scrollY
+      if (rectTop <= targetY + window.innerHeight * 0.95) {
+        setVisible(true)
+        observer.disconnect()
+      }
+    }
+    window.addEventListener('porto:nav-jump', onNavJump)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('porto:nav-jump', onNavJump)
+    }
   }, [])
 
   return (

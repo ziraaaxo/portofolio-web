@@ -55,36 +55,45 @@ export function AmbienceProvider({ children }) {
     let rafId = 0
     let lastScrollP = -1
     let lastDuskP = -1
+    let lastMetaP = -1
 
-    const apply = () => {
+    const apply = (force = false) => {
       rafId = 0
+      if (!force && root.dataset.navJumping === 'true') return
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       const scrollP = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0
       const effectiveScrollP = reducedMotion ? 0 : scrollP
       const duskP = state.mode === 'manual' ? state.value : scrollP
 
-      if (Math.abs(effectiveScrollP - lastScrollP) >= 0.004) {
+      if (force || Math.abs(effectiveScrollP - lastScrollP) >= 0.008) {
         lastScrollP = effectiveScrollP
         root.style.setProperty('--scroll-p', effectiveScrollP.toFixed(3))
       }
-      if (Math.abs(duskP - lastDuskP) >= 0.004) {
+      if (force || Math.abs(duskP - lastDuskP) >= 0.008) {
         lastDuskP = duskP
         root.style.setProperty('--dusk-p', duskP.toFixed(3))
+      }
+      if (force || Math.abs(duskP - lastMetaP) >= 0.04) {
+        lastMetaP = duskP
         updateMetaTheme(duskP)
       }
     }
 
     const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(apply)
+      if (!rafId) rafId = window.requestAnimationFrame(() => apply(false))
     }
 
-    apply()
+    const onSync = () => apply(true)
+
+    apply(true)
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('porto:ambience-sync', onSync)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('porto:ambience-sync', onSync)
       if (rafId) window.cancelAnimationFrame(rafId)
     }
   }, [state.mode, state.value])

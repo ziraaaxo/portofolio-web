@@ -109,15 +109,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
-  transition:
-    background-color 0.55s var(--ease),
-    color 0.55s var(--ease);
-}
-
-@media (max-width: 640px) {
-  body {
-    transition: none;
-  }
 }
 
 img,
@@ -343,15 +334,28 @@ ol {
 /* ---------- Scroll reveal ---------- */
 .reveal {
   opacity: 0;
-  transform: translateY(22px);
+  transform: translateY(14px);
   transition:
-    opacity 0.8s var(--ease) var(--reveal-delay, 0ms),
-    transform 0.8s var(--ease) var(--reveal-delay, 0ms);
+    opacity 0.5s var(--ease) var(--reveal-delay, 0ms),
+    transform 0.5s var(--ease) var(--reveal-delay, 0ms);
 }
 
 .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+html[data-nav-jumping='true'] main {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 0.14s ease-out,
+    transform 0.14s ease-out;
+}
+
+html[data-nav-jumping='true'] .reveal {
+  transition-duration: 0s;
+  transition-delay: 0ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

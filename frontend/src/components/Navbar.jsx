@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import iconImg from '../assets/icon.png'
 import { useLanguage } from '../context/useLanguage'
+import { jumpToSection } from '../utils/smoothJump'
 import { IconClose, IconDownload, IconMenu } from './Icons'
 
 export default function Navbar() {
@@ -8,14 +9,11 @@ export default function Navbar() {
   const [active, setActive] = useState('')
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const toggleRef = useRef(null)
 
-  const handleLangClick = (next) => {
-    const rect = toggleRef.current?.getBoundingClientRect()
-    const origin = rect
-      ? { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }
-      : undefined
-    setLang(next, origin)
+  const handleNavClick = (id, e) => {
+    setOpen(false)
+    setActive(id === 'top' ? '' : id)
+    jumpToSection(id, e)
   }
 
   useEffect(() => {
@@ -29,6 +27,7 @@ export default function Navbar() {
     const sections = t.navLinks.map((l) => document.getElementById(l.id)).filter(Boolean)
     const observer = new IntersectionObserver(
       (entries) => {
+        if (document.documentElement.dataset.navJumping === 'true') return
         entries.forEach((entry) => {
           if (entry.isIntersecting) setActive(entry.target.id)
         })
@@ -49,7 +48,7 @@ export default function Navbar() {
   return (
     <header className={`nav ${scrolled ? 'nav--scrolled' : ''} ${open ? 'nav--open' : ''}`}>
       <nav className="nav__inner" aria-label={t.ui.navAria}>
-        <a className="nav__brand" href="#top" onClick={() => setOpen(false)}>
+        <a className="nav__brand" href="#top" onClick={(e) => handleNavClick('top', e)}>
           <img src={iconImg} alt="" width="34" height="29" />
           <span>{t.profile.nickname}</span>
         </a>
@@ -61,7 +60,7 @@ export default function Navbar() {
                 href={`#${link.id}`}
                 className={active === link.id ? 'is-active' : ''}
                 aria-current={active === link.id ? 'true' : undefined}
-                onClick={() => setOpen(false)}
+                onClick={(e) => handleNavClick(link.id, e)}
               >
                 {link.label}
               </a>
@@ -75,12 +74,17 @@ export default function Navbar() {
         </ul>
 
         <div className="nav__actions">
-          <div ref={toggleRef} className="lang-toggle" role="group" aria-label={t.ui.langSwitchAria}>
+          <div
+            className={`lang-toggle ${lang === 'id' ? 'is-id' : ''}`}
+            role="group"
+            aria-label={t.ui.langSwitchAria}
+          >
+            <span className="lang-toggle__thumb" aria-hidden="true" />
             <button
               type="button"
               className={`lang-toggle__btn mono ${lang === 'en' ? 'is-active' : ''}`}
               aria-pressed={lang === 'en'}
-              onClick={() => handleLangClick('en')}
+              onClick={() => setLang('en')}
               title="English"
             >
               EN
@@ -89,7 +93,7 @@ export default function Navbar() {
               type="button"
               className={`lang-toggle__btn mono ${lang === 'id' ? 'is-active' : ''}`}
               aria-pressed={lang === 'id'}
-              onClick={() => handleLangClick('id')}
+              onClick={() => setLang('id')}
               title="Bahasa Indonesia"
             >
               ID

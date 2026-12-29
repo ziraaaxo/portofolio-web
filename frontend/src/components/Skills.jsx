@@ -18,8 +18,6 @@ export default function Skills() {
     .filter(Boolean)
   const coreGroup = skills.find((g) => g.id === 'core')
 
-  const activeStage = active ? skillsSection.stageLabels[active.stageId] : null
-
   return (
     <section className="section" id="skills">
       <div className="container">
@@ -103,20 +101,6 @@ export default function Skills() {
               </div>
             )
           })}
-        </Reveal>
-
-        <Reveal className={`field-note ${active ? 'has-selection' : ''}`} aria-live="polite">
-          <div className="field-note__meta">
-            <span className="field-note__kicker mono">
-              {active ? `${activeStage.step} · ${activeStage.flow}` : skillsSection.fieldNoteIdleKicker}
-            </span>
-            <p className="field-note__name">
-              {active ? active.name : skillsSection.fieldNoteIdleTitle}
-            </p>
-          </div>
-          <p className="field-note__text">
-            {active ? skillNotes[active.name] : skillsSection.fieldNoteIdleText}
-          </p>
         </Reveal>
 
         {coreGroup && (
