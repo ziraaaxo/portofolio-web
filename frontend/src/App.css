@@ -2673,6 +2673,11 @@
   margin-left: -4px;
 }
 
+/* Compact inline note shown directly under tapped logo on mobile/tablet */
+.stage__inline-note {
+  display: none;
+}
+
 /* ---------- Live field note inspector ---------- */
 .field-note {
   display: grid;
@@ -3510,6 +3515,31 @@
   .pipeline {
     grid-template-columns: 1fr;
     gap: 10px;
+  }
+
+  .stage__inline-note {
+    display: block;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface-subtle);
+    border-left: 3px solid var(--gold);
+    animation: fade-in 0.2s var(--ease);
+  }
+
+  .stage__inline-name {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .stage__inline-text {
+    margin-top: 4px;
+    color: var(--text-2);
+    font-size: 13.5px;
+    line-height: 1.5;
   }
 
   .pipeline__slot {

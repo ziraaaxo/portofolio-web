@@ -66,8 +66,14 @@ export default function Skills() {
                           aria-label={item}
                           aria-pressed={isSelected}
                           title={item}
-                          onMouseEnter={() => setActive({ name: item, stageId: stage.id })}
-                          onFocus={() => setActive({ name: item, stageId: stage.id })}
+                          onPointerEnter={(e) => {
+                            if (e.pointerType !== 'touch') setActive({ name: item, stageId: stage.id })
+                          }}
+                          onFocus={(e) => {
+                            if (e.currentTarget.matches?.(':focus-visible')) {
+                              setActive({ name: item, stageId: stage.id })
+                            }
+                          }}
                           onClick={() =>
                             setActive((prev) =>
                               prev?.name === item ? null : { name: item, stageId: stage.id },
@@ -79,6 +85,13 @@ export default function Skills() {
                       )
                     })}
                   </div>
+
+                  {isStageActive && (
+                    <div className="stage__inline-note" aria-live="polite">
+                      <span className="stage__inline-name">{active.name}</span>
+                      <p className="stage__inline-text">{skillNotes[active.name]}</p>
+                    </div>
+                  )}
                 </div>
 
                 {i < stages.length - 1 && (
