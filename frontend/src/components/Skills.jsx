@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useLanguage } from '../context/useLanguage'
-import { certifications } from '../data/portfolio'
-import { IconArrowRight, IconAward, IconBadge, IconExternal, IconGlobe } from './Icons'
+import { IconArrowRight } from './Icons'
 import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
 import SkillLogo from './SkillLogo'
@@ -10,13 +9,12 @@ const pipelineOrder = ['data-ocr', 'ai-ml', 'backend']
 
 export default function Skills() {
   const { t } = useLanguage()
-  const { skills, skillsSection, skillNotes, awards, languages, ui } = t
+  const { skills, skillsSection, skillNotes } = t
   const [active, setActive] = useState(null)
 
   const stages = pipelineOrder
     .map((id) => skills.find((g) => g.id === id))
     .filter(Boolean)
-  const coreGroup = skills.find((g) => g.id === 'core')
 
   return (
     <section className="section" id="skills">
@@ -102,115 +100,6 @@ export default function Skills() {
             )
           })}
         </Reveal>
-
-        {coreGroup && (
-          <Reveal className="core-ribbon">
-            <span className="core-ribbon__label mono">{coreGroup.title}</span>
-            <div className="core-ribbon__grid">
-              {coreGroup.items.map((item, i) => (
-                <div className="core-ribbon__item" key={item}>
-                  <span className="core-ribbon__num mono">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="core-ribbon__name">{item}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        )}
-
-        <div className="achievements">
-          <Reveal className="card achievement">
-            <div className="achievement__head">
-              <h3 className="achievement__title">
-                <IconBadge /> {skillsSection.certificationsTitle}
-              </h3>
-              <span className="achievement__count mono">{certifications.length}</span>
-            </div>
-
-            <div className="cert-cards">
-              {certifications.map((c, i) => {
-                const content = (
-                  <>
-                    <span className="cert-card__seal mono" aria-hidden="true">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span className="cert-card__body">
-                      <span className="cert-card__title">{c.title}</span>
-                      <span className="cert-card__issuer mono">{ui.dicodingCredential}</span>
-                    </span>
-                    {c.url && <IconExternal className="cert-card__arrow" />}
-                  </>
-                )
-
-                return c.url ? (
-                  <a
-                    key={c.title}
-                    className="cert-card"
-                    href={c.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {content}
-                  </a>
-                ) : (
-                  <div key={c.title} className="cert-card cert-card--static">
-                    {content}
-                  </div>
-                )
-              })}
-            </div>
-          </Reveal>
-
-          <Reveal delay={80} className="card achievement">
-            <div className="achievement__head">
-              <h3 className="achievement__title">
-                <IconAward /> {skillsSection.awardsTitle}
-              </h3>
-              <span className="achievement__count mono">{awards.length}</span>
-            </div>
-
-            <div className="award-cards">
-              {awards.map((a) => (
-                <div key={a.title} className={`award-card award-card--${a.tone}`}>
-                  <span className="award-card__stamp mono" aria-hidden="true">
-                    {a.stamp}
-                  </span>
-                  <span className="award-card__body">
-                    <span className="award-card__tag mono">{a.tag}</span>
-                    <span className="award-card__title">{a.title}</span>
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal delay={160} className="card achievement">
-            <div className="achievement__head">
-              <h3 className="achievement__title">
-                <IconGlobe /> {skillsSection.languagesTitle}
-              </h3>
-              <span className="achievement__count mono">{languages.length}</span>
-            </div>
-
-            <div className="lang-cards">
-              {languages.map((l) => (
-                <div key={l.name} className="lang-card">
-                  <div className="lang-card__top">
-                    <span className="lang-card__code">{l.code}</span>
-                    <div className="lang-card__info">
-                      <span className="lang-card__name">{l.name}</span>
-                      <span className="badge badge--soft">{l.level}</span>
-                    </div>
-                  </div>
-                  <div className="language-dots" aria-hidden="true">
-                    {Array.from({ length: 6 }, (_, i) => (
-                      <span key={i} className={i < l.filled ? 'is-filled' : ''} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
       </div>
     </section>
   )

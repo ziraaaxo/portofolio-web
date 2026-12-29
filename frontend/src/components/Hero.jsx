@@ -1,17 +1,52 @@
+import { useEffect, useRef } from 'react'
 import beeImg from '../assets/bee.png'
 import santaImg from '../assets/santa.png'
 import sparklesImg from '../assets/sparkles.png'
 import { useLanguage } from '../context/useLanguage'
 import { contact } from '../data/portfolio'
+import { useMagnetic } from '../utils/useMagnetic'
 import { IconArrowRight, IconDownload, IconPin } from './Icons'
 import { socialIcons } from './socialIcons'
 
 export default function Hero() {
   const { t } = useLanguage()
   const { profile, ui } = t
+  const portraitRef = useRef(null)
+  const rafRef = useRef(0)
+  const magneticCta = useMagnetic(0.24, 8)
+
+  useEffect(() => () => window.cancelAnimationFrame(rafRef.current), [])
+
+  const onHeroMove = (e) => {
+    if (e.pointerType === 'touch') return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const node = portraitRef.current
+    if (!node) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+    if (rafRef.current) return
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0
+      node.style.setProperty('--px', nx.toFixed(3))
+      node.style.setProperty('--py', ny.toFixed(3))
+    })
+  }
+
+  const onHeroLeave = () => {
+    const node = portraitRef.current
+    if (!node) return
+    node.style.setProperty('--px', '0')
+    node.style.setProperty('--py', '0')
+  }
 
   return (
-    <section className="hero" id="top">
+    <section
+      className="hero"
+      id="top"
+      onPointerMove={onHeroMove}
+      onPointerLeave={onHeroLeave}
+    >
       <div className="container hero__grid">
         <div className="hero__copy">
           <p className="hero__status">
@@ -27,7 +62,11 @@ export default function Hero() {
           <p className="hero__tagline">{profile.tagline}</p>
 
           <div className="hero__actions">
-            <a className="btn btn--primary" href="#projects">
+            <a
+              className="btn btn--primary btn--magnetic"
+              href="#projects"
+              {...magneticCta}
+            >
               {profile.ctaProjects} <IconArrowRight />
             </a>
             <a className="btn btn--ghost" href={profile.cv} download>
@@ -56,7 +95,7 @@ export default function Hero() {
         </div>
 
         <div className="hero__visual">
-          <div className="portrait">
+          <div className="portrait" ref={portraitRef}>
             <img className="portrait__sparkles" src={sparklesImg} alt="" aria-hidden="true" />
             <img className="portrait__bee" src={beeImg} alt="" aria-hidden="true" />
             <img className="portrait__santa" src={santaImg} alt="" aria-hidden="true" />

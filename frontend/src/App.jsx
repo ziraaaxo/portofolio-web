@@ -1,4 +1,5 @@
 import About from './components/About'
+import Achievements from './components/Achievements'
 import Contact from './components/Contact'
 import Experience from './components/Experience'
 import ForestBackground from './components/ForestBackground'
@@ -33,6 +34,7 @@ function PortfolioLayout() {
         <Projects />
         <Experience />
         <Skills />
+        <Achievements />
         <Contact />
       </main>
     </>

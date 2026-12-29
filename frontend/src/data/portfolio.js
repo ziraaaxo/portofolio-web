@@ -103,6 +103,8 @@ export const translations = {
       },
       privateFallback: "Live demo and source code aren't publicly available for this project.",
       dicodingCredential: 'Dicoding Credential',
+      openCredential: 'Open credential',
+      swipeCertHint: 'Tap or swipe card',
       portraitAlt: 'Portrait of Azira Faradina',
       portraitSub: 'Informatics @ UNMUL',
     },
@@ -324,16 +326,6 @@ export const translations = {
           'Tesseract OCR',
         ],
       },
-      {
-        id: 'core',
-        title: 'Core Competencies',
-        items: [
-          'Problem Solving',
-          'Analytical Thinking',
-          'Cross-Functional Collaboration',
-          'Technical Documentation',
-        ],
-      },
     ],
     skillNotes: {
       'Data Preprocessing & Validation':
@@ -382,9 +374,15 @@ export const translations = {
       },
     ],
     languages: [
-      { code: 'ID', name: 'Indonesian', level: 'Native', filled: 6 },
-      { code: 'EN', name: 'English', level: 'C1', filled: 5 },
+      { code: 'ID', name: 'Indonesian', level: 'Native', filled: 6, greeting: 'Halo, salam kenal!' },
+      { code: 'EN', name: 'English', level: 'C1', filled: 5, greeting: 'Hello, nice to meet you!' },
+      { code: 'DE', name: 'German', level: 'B1', filled: 3, greeting: 'Hallo, freut mich!' },
     ],
+    achievementsSection: {
+      eyebrow: 'Credentials',
+      title: 'Certifications, honors & languages.',
+      description: 'Verified coursework, competition milestones, and the languages I communicate in.',
+    },
     contactSection: {
       eyebrow: 'Get in touch',
       title: "Let's build something thoughtful together.",
@@ -448,6 +446,8 @@ export const translations = {
       },
       privateFallback: 'Live demo dan kode sumber proyek ini bersifat tertutup.',
       dicodingCredential: 'Sertifikat Dicoding',
+      openCredential: 'Buka sertifikat',
+      swipeCertHint: 'Klik atau geser kartu',
       portraitAlt: 'Foto Azira Faradina',
       portraitSub: 'Informatika @ UNMUL',
     },
@@ -669,16 +669,6 @@ export const translations = {
           'Tesseract OCR',
         ],
       },
-      {
-        id: 'core',
-        title: 'Cara Kerja & Kolaborasi',
-        items: [
-          'Pemecahan Masalah',
-          'Berpikir Analitis',
-          'Kolaborasi Tim',
-          'Dokumentasi Teknis',
-        ],
-      },
     ],
     skillNotes: {
       'Data Preprocessing & Validation':
@@ -727,9 +717,15 @@ export const translations = {
       },
     ],
     languages: [
-      { code: 'ID', name: 'Bahasa Indonesia', level: 'Bahasa Ibu', filled: 6 },
-      { code: 'EN', name: 'Bahasa Inggris', level: 'C1', filled: 5 },
+      { code: 'ID', name: 'Bahasa Indonesia', level: 'Bahasa Ibu', filled: 6, greeting: 'Halo, salam kenal!' },
+      { code: 'EN', name: 'Bahasa Inggris', level: 'C1', filled: 5, greeting: 'Hello, nice to meet you!' },
+      { code: 'DE', name: 'Bahasa Jerman', level: 'B1', filled: 3, greeting: 'Hallo, freut mich!' },
     ],
+    achievementsSection: {
+      eyebrow: 'Pencapaian',
+      title: 'Sertifikasi, penghargaan & bahasa.',
+      description: 'Kumpulan sertifikat terverifikasi, pencapaian kompetisi, serta bahasa yang saya kuasai.',
+    },
     contactSection: {
       eyebrow: 'Mari terhubung',
       title: 'Mari berdiskusi dan berkolaborasi.',

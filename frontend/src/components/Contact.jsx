@@ -6,26 +6,52 @@ import treeImg from '../assets/tree.png'
 import { useLanguage } from '../context/useLanguage'
 import { contact } from '../data/portfolio'
 import { jumpToSection } from '../utils/smoothJump'
+import { useMagnetic } from '../utils/useMagnetic'
 import { IconCheck, IconCopy, IconDownload, IconMail } from './Icons'
 import Reveal from './Reveal'
 import { socialIcons } from './socialIcons'
 
 const YEAR = new Date().getFullYear()
 
+// Deterministic celebratory gold & snow particles for Copy Email button
+const COPY_SPARKS = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2 + (i % 2 === 0 ? 0.14 : -0.1)
+  const dist = 34 + (i % 3) * 16
+  return {
+    dx: `${(Math.cos(angle) * dist).toFixed(1)}px`,
+    dy: `${(Math.sin(angle) * dist - 6).toFixed(1)}px`,
+    size: `${(4 + (i % 3) * 2).toFixed(0)}px`,
+    delay: `${((i % 4) * 0.025).toFixed(3)}s`,
+    gold: i % 2 === 0,
+  }
+})
+
 export default function Contact() {
   const { t } = useLanguage()
   const { profile, contactSection, ui } = t
   const [copied, setCopied] = useState(false)
+  const [sparkKey, setSparkKey] = useState(0)
   const timer = useRef(null)
+  const sparkTimer = useRef(null)
+  const magneticMail = useMagnetic(0.22, 8)
 
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current)
+      clearTimeout(sparkTimer.current)
+    },
+    [],
+  )
 
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(contact.email)
       setCopied(true)
+      setSparkKey((k) => k + 1)
       clearTimeout(timer.current)
+      clearTimeout(sparkTimer.current)
       timer.current = setTimeout(() => setCopied(false), 2000)
+      sparkTimer.current = setTimeout(() => setSparkKey(0), 900)
     } catch {
       window.location.href = `mailto:${contact.email}`
     }
@@ -46,17 +72,39 @@ export default function Contact() {
             <p className="contact__text">{contactSection.text}</p>
 
             <div className="contact__email">
-              <a className="btn btn--primary" href={`mailto:${contact.email}`}>
+              <a
+                className="btn btn--primary btn--magnetic"
+                href={`mailto:${contact.email}`}
+                {...magneticMail}
+              >
                 <IconMail /> {contact.email}
               </a>
-              <button
-                type="button"
-                className={`btn btn--ghost btn--icon ${copied ? 'is-copied' : ''}`}
-                onClick={copyEmail}
-                aria-label={copied ? ui.emailCopied : ui.copyEmail}
-              >
-                {copied ? <IconCheck /> : <IconCopy />}
-              </button>
+              <div className="copy-wrap">
+                <button
+                  type="button"
+                  className={`btn btn--ghost btn--icon ${copied ? 'is-copied' : ''}`}
+                  onClick={copyEmail}
+                  aria-label={copied ? ui.emailCopied : ui.copyEmail}
+                >
+                  {copied ? <IconCheck /> : <IconCopy />}
+                </button>
+                {sparkKey > 0 && (
+                  <span key={sparkKey} className="copy-burst" aria-hidden="true">
+                    {COPY_SPARKS.map((s, i) => (
+                      <span
+                        key={i}
+                        className={`copy-burst__dot ${s.gold ? 'is-gold' : ''}`}
+                        style={{
+                          '--sx': s.dx,
+                          '--sy': s.dy,
+                          '--ss': s.size,
+                          '--sd': s.delay,
+                        }}
+                      />
+                    ))}
+                  </span>
+                )}
+              </div>
               <span className="sr-only" aria-live="polite">
                 {copied ? ui.emailCopiedSr : ''}
               </span>

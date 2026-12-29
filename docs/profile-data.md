@@ -117,6 +117,7 @@ Informatics undergraduate at Universitas Mulawarman specializing in Artificial I
 ## 8. Bahasa yang Dikuasai
 - **Indonesian:** Native
 - **English:** C1
+- **German:** B1
 
 ---
 
