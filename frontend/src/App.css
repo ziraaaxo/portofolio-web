@@ -3053,8 +3053,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
   gap: 8px;
   padding: 22px 16px 20px;
   border-radius: 20px;
@@ -3242,9 +3242,9 @@
   -webkit-user-select: none;
   touch-action: pan-y;
   transition:
-    transform 0.32s var(--ease),
-    opacity 0.28s var(--ease),
-    box-shadow 0.28s var(--ease),
+    transform 0.38s var(--ease),
+    opacity 0.3s var(--ease),
+    box-shadow 0.3s var(--ease),
     border-color 0.28s var(--ease);
 }
 
@@ -3312,37 +3312,97 @@
   transition: none;
 }
 
-.cert-card-deck.is-exiting-left {
+.cert-card-deck.is-exiting-left.is-swipe {
   z-index: 8;
   pointer-events: none;
-  animation: cert-exit-left 0.28s ease-in forwards;
+  animation: cert-exit-left 0.38s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
 }
 
-.cert-card-deck.is-exiting-right {
+/* Calmer, tighter slide for tap / auto-advance / dots */
+.cert-card-deck.is-exiting-left.is-tap {
   z-index: 8;
   pointer-events: none;
-  animation: cert-exit-right 0.28s ease-in forwards;
+  animation: cert-tap-left 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Previous card pulled right in from the left edge while dragging right */
+.cert-card-deck.is-pulling-prev {
+  z-index: 8;
+  opacity: 1;
+  border-color: rgba(var(--gold-rgb), 0.65);
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  cursor: grabbing;
+}
+
+/* Previous card settling cleanly onto top after swipe-back release */
+.cert-card-deck.is-entering-left.is-swipe {
+  z-index: 8;
+  opacity: 1;
+  pointer-events: none;
+  border-color: rgba(var(--gold-rgb), 0.65);
+  box-shadow: var(--shadow-lg);
+  animation: cert-enter-swipe 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Previous card calmly dealt in from the left on tap-back */
+.cert-card-deck.is-entering-left.is-tap {
+  z-index: 8;
+  opacity: 1;
+  pointer-events: none;
+  border-color: rgba(var(--gold-rgb), 0.65);
+  box-shadow: var(--shadow-lg);
+  animation: cert-enter-tap 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cert-tap-left {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(-86%, 8px, 0) rotate(-6deg) scale(0.97);
+    opacity: 0;
+  }
 }
 
 @keyframes cert-exit-left {
   from {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(var(--exit-x, 0px), var(--exit-y, 0px), 0)
+      rotate(var(--exit-rot, 0deg)) scale(1);
     opacity: 1;
   }
+  70% {
+    opacity: 0.85;
+  }
   to {
-    transform: translate3d(-115%, 16px, 0) rotate(-14deg) scale(0.96);
+    transform: translate3d(-118%, 22px, 0) rotate(-13deg) scale(0.95);
     opacity: 0;
   }
 }
 
-@keyframes cert-exit-right {
+@keyframes cert-enter-swipe {
   from {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(var(--enter-x, -92%), 0, 0) rotate(var(--enter-rot, -7deg)) scale(1);
     opacity: 1;
   }
   to {
-    transform: translate3d(115%, 16px, 0) rotate(14deg) scale(0.96);
-    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes cert-enter-tap {
+  from {
+    transform: translate3d(-88%, 8px, 0) rotate(-6deg) scale(0.98);
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
   }
 }
 
@@ -4113,17 +4173,12 @@
 
 /* ---------- Editorial page-turn language switch transition ---------- */
 main {
-  transition:
-    opacity 0.38s var(--ease),
-    transform 0.42s var(--ease);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-lang-switching='true'] main {
-  opacity: 0.28;
-  transform: translateY(5px);
-  transition:
-    opacity 0.18s ease-out,
-    transform 0.18s ease-out;
+  opacity: 0.25;
+  transition: opacity 0.18s ease-out;
 }
 
 .lang-wipe {
@@ -4439,16 +4494,16 @@ html[data-lang-switching='true'] main {
   }
 
   .hero__copy {
-    text-align: center;
+    text-align: left;
   }
 
   .hero__tagline {
-    margin-inline: auto;
+    margin-inline: 0;
   }
 
   .hero__actions,
   .hero__meta {
-    justify-content: center;
+    justify-content: flex-start;
   }
 
   .hero__scroll {
@@ -4777,12 +4832,13 @@ html[data-lang-switching='true'] main {
 
   .trophy-hero {
     flex-direction: column;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
     padding: 22px 18px;
   }
 
   .trophy-hero__copy {
-    justify-items: center;
+    justify-items: start;
   }
 
   .trophy-subgrid {
@@ -4820,7 +4876,8 @@ html[data-lang-switching='true'] main {
 
   .project--soon {
     flex-direction: column;
-    text-align: center;
+    align-items: flex-start;
+    text-align: left;
   }
 
   .project__alien {
@@ -4944,4 +5001,34 @@ html[data-lang-switching='true'] main {
   .hero__actions .btn {
     width: 100%;
   }
+}
+
+/* Global left-aligned justified text across all sections except Contact */
+main section:not(#contact) p:not(.eyebrow):not(.hero__status):not(.hero__role):not(.hero__hello):not(.project__metric-label):not(.flip-back__meta),
+main section:not(#contact) li:not(.chip):not(.project__metrics li),
+main section:not(#contact) h3,
+main section:not(#contact) h4,
+.modal p:not(.eyebrow),
+.modal li:not(.chip),
+.modal h3,
+.modal h4 {
+  text-align: justify;
+  text-align-last: left;
+}
+
+/* Keep short inline labels / metric captions / headings crisp without awkward wide gaps */
+main section:not(#contact) .stage__title,
+main section:not(#contact) .project__title,
+main section:not(#contact) .project__subtitle,
+main section:not(#contact) .timeline__title,
+main section:not(#contact) .timeline__org,
+main section:not(#contact) .timeline__location,
+main section:not(#contact) .flip-back__title,
+main section:not(#contact) .cert-card-deck__title,
+main section:not(#contact) .trophy-hero__title,
+main section:not(#contact) .trophy-card__title,
+main section:not(#contact) .stage__inline-name,
+main section:not(#contact) .lang-gauge__name {
+  text-align: left;
+  text-align-last: left;
 }

@@ -347,10 +347,7 @@ ol {
 
 html[data-nav-jumping='true'] main {
   opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.14s ease-out,
-    transform 0.14s ease-out;
+  transition: opacity 0.16s ease-out;
 }
 
 html[data-nav-jumping='true'] .reveal {

@@ -13,6 +13,7 @@ import SunSlider from './components/SunSlider'
 import { AmbienceProvider } from './context/AmbienceContext'
 import { LanguageProvider } from './context/LanguageContext'
 import { useLanguage } from './context/useLanguage'
+import { jumpToSection } from './utils/smoothJump'
 import './App.css'
 
 function PortfolioLayout() {
@@ -20,7 +21,7 @@ function PortfolioLayout() {
 
   return (
     <>
-      <a className="skip-link" href="#about">
+      <a className="skip-link" href="#about" onClick={(e) => jumpToSection('about', e)}>
         {t.ui.skipToContent}
       </a>
       <ForestBackground />

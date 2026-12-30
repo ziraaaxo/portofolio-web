@@ -6,32 +6,45 @@ import Reveal from './Reveal'
 import SectionHeading from './SectionHeading'
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 34
-const SWIPE_THRESHOLD = 56
-const AUTO_SWIPE_MS = 3000
-const EXIT_MS = 280
+const SWIPE_THRESHOLD = 52
+const AUTO_SWIPE_MS = 5000
+const EXIT_MS = 380
+const TAP_MS = 320
 
 export default function Achievements() {
   const { t } = useLanguage()
   const { skillsSection, achievementsSection, awards, languages, ui } = t
   const [activeLang, setActiveLang] = useState(null)
 
-  // Glitch-free swipeable certificate stack state
+  // Seamless physical wallet-deck certificate stack state
   const [topIndex, setTopIndex] = useState(0)
   const [dragX, setDragX] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
-  const [exiting, setExiting] = useState(null) // { idx, dir }
+  const [stackWidth, setStackWidth] = useState(420)
+  const [exiting, setExiting] = useState(null) // { idx, fromX, mode }
+  const [entering, setEntering] = useState(null) // { idx, fromX, fromRot, mode }
   const [isPaused, setIsPaused] = useState(false)
   const busyRef = useRef(false)
   const pointerRef = useRef(null)
   const animTimerRef = useRef(null)
+  const stackRef = useRef(null)
 
   const totalCerts = certifications.length
+  const prevIndex = (topIndex - 1 + totalCerts) % totalCerts
   const [featuredAward, ...otherAwards] = awards
 
   useEffect(() => () => window.clearTimeout(animTimerRef.current), [])
 
+  const getPrevPull = (dx, width) => {
+    const startX = -width * 0.92
+    const x = Math.min(0, startX + dx * 1.15)
+    const progress = Math.min(1, Math.max(0, dx / (width * 0.55)))
+    const rot = -7 * (1 - progress)
+    return { x, rot, progress }
+  }
+
   const goStep = useCallback(
-    (step) => {
+    (step, fromX = 0) => {
       if (busyRef.current) return
       busyRef.current = true
       setIsDragging(false)
@@ -39,48 +52,74 @@ export default function Achievements() {
 
       const currIdx = topIndex
       const nextIdx = (currIdx + step + totalCerts) % totalCerts
-      // Update topIndex immediately so the card underneath glides up with zero delay
-      setExiting({ idx: currIdx, dir: step > 0 ? -1 : 1 })
-      setTopIndex(nextIdx)
+      const isSwipe = fromX !== 0
+      const duration = isSwipe ? EXIT_MS : TAP_MS
+
+      if (step < 0) {
+        // Going back (tap or swipe right): deal the previous card in from the left on top
+        setExiting(null)
+        if (isSwipe) {
+          const width = stackRef.current?.offsetWidth || 420
+          const { x, rot } = getPrevPull(fromX, width)
+          setEntering({ idx: nextIdx, fromX: x, fromRot: rot, mode: 'swipe' })
+        } else {
+          setEntering({ idx: nextIdx, fromX: null, fromRot: -6, mode: 'tap' })
+        }
+        setTopIndex(nextIdx)
+      } else {
+        // Going forward (tap or swipe left): slide current top card off to the left
+        setEntering(null)
+        setExiting({ idx: currIdx, fromX, mode: isSwipe ? 'swipe' : 'tap' })
+        setTopIndex(nextIdx)
+      }
 
       window.clearTimeout(animTimerRef.current)
       animTimerRef.current = window.setTimeout(() => {
         setExiting(null)
+        setEntering(null)
         busyRef.current = false
-      }, EXIT_MS)
+      }, duration)
     },
     [topIndex, totalCerts],
   )
 
   const jumpToCert = (targetIdx) => {
     if (busyRef.current || targetIdx === topIndex) return
+    const forward = targetIdx > topIndex
     busyRef.current = true
     setIsDragging(false)
     setDragX(0)
-    const dir = targetIdx > topIndex ? -1 : 1
-    setExiting({ idx: topIndex, dir })
+    if (forward) {
+      setEntering(null)
+      setExiting({ idx: topIndex, fromX: 0, mode: 'tap' })
+    } else {
+      setExiting(null)
+      setEntering({ idx: targetIdx, fromX: null, fromRot: -6, mode: 'tap' })
+    }
     setTopIndex(targetIdx)
     window.clearTimeout(animTimerRef.current)
     animTimerRef.current = window.setTimeout(() => {
       setExiting(null)
+      setEntering(null)
       busyRef.current = false
-    }, EXIT_MS)
+    }, TAP_MS)
   }
 
-  // Auto-swipe certificates every 3s; pause while hovering/dragging/tab hidden
+  // Auto-swipe certificates; pause while hovering/dragging/animating/tab hidden
   useEffect(() => {
-    if (isPaused || isDragging || exiting) return undefined
+    if (isPaused || isDragging || exiting || entering) return undefined
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
     const id = window.setInterval(() => {
-      if (!document.hidden) goStep(1)
+      if (!document.hidden) goStep(1, 0)
     }, AUTO_SWIPE_MS)
     return () => window.clearInterval(id)
-  }, [isPaused, isDragging, exiting, goStep])
+  }, [isPaused, isDragging, exiting, entering, goStep])
 
   const onStackPointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return
     if (e.target.closest('a, button')) return
     if (busyRef.current) return
+    setStackWidth(e.currentTarget.offsetWidth || 420)
     pointerRef.current = {
       id: e.pointerId,
       startX: e.clientX,
@@ -129,7 +168,7 @@ export default function Achievements() {
     setIsDragging(false)
     if (p.locked) {
       if (Math.abs(dx) >= SWIPE_THRESHOLD) {
-        goStep(dx < 0 ? 1 : -1)
+        goStep(dx < 0 ? 1 : -1, dx)
       } else {
         setDragX(0)
       }
@@ -139,7 +178,7 @@ export default function Achievements() {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
       const rect = e.currentTarget.getBoundingClientRect()
       const relX = (e.clientX - rect.left) / Math.max(1, rect.width)
-      goStep(relX < 0.35 ? -1 : 1)
+      goStep(relX < 0.35 ? -1 : 1, 0)
     }
   }
 
@@ -185,6 +224,7 @@ export default function Achievements() {
 
               <div className="cert-stack-wrap">
                 <div
+                  ref={stackRef}
                   className={`cert-stack${isDragging ? ' is-dragging' : ''}`}
                   role="region"
                   aria-label={skillsSection.certificationsTitle}
@@ -201,37 +241,69 @@ export default function Achievements() {
                 >
                   {certifications.map((c, idx) => {
                     const isExiting = exiting?.idx === idx
-                    const exitDir = isExiting ? exiting.dir : 0
+                    const isEntering = entering?.idx === idx
                     const relPos = (idx - topIndex + totalCerts) % totalCerts
                     const isTop = relPos === 0 && !isExiting
+                    const isPullingNext = isDragging && dragX < 0
+                    const isPullingPrev = isDragging && dragX > 0
+                    const isPrevCard = isPullingPrev && idx === prevIndex && !isExiting
                     const visibleDepth = Math.min(relPos, 3)
 
-                    const cardStyle =
-                      isTop && isDragging
-                        ? {
-                            transform: `translate3d(${dragX}px, ${Math.abs(dragX) * 0.04}px, 0) rotate(${(dragX * 0.045).toFixed(2)}deg)`,
-                            transition: 'none',
-                          }
-                        : undefined
+                    let cardStyle
+                    let stateClass = relPos > 3 ? 'is-hidden' : `is-pos-${visibleDepth}`
 
-                    const stateClass = isExiting
-                      ? exitDir < 0
-                        ? 'is-exiting-left'
-                        : 'is-exiting-right'
-                      : relPos > 3
-                        ? 'is-hidden'
-                        : `is-pos-${visibleDepth}`
+                    if (isExiting) {
+                      const fx = exiting.fromX || 0
+                      stateClass = `is-exiting-left is-${exiting.mode}`
+                      cardStyle = {
+                        '--exit-x': `${fx.toFixed(1)}px`,
+                        '--exit-y': `${(Math.abs(fx) * 0.04).toFixed(1)}px`,
+                        '--exit-rot': `${(fx * 0.045).toFixed(2)}deg`,
+                      }
+                    } else if (isEntering) {
+                      stateClass = `is-entering-left is-${entering.mode}`
+                      if (entering.fromX !== null) {
+                        cardStyle = {
+                          '--enter-x': `${entering.fromX.toFixed(1)}px`,
+                          '--enter-rot': `${entering.fromRot.toFixed(2)}deg`,
+                        }
+                      }
+                    } else if (isPrevCard) {
+                      // Pull previous card smoothly in from the left under your fingertip
+                      const { x, rot } = getPrevPull(dragX, stackWidth)
+                      stateClass = 'is-pulling-prev'
+                      cardStyle = {
+                        transform: `translate3d(${x.toFixed(1)}px, 0, 0) rotate(${rot.toFixed(2)}deg)`,
+                        transition: 'none',
+                      }
+                    } else if (isTop && isPullingNext) {
+                      cardStyle = {
+                        transform: `translate3d(${dragX.toFixed(1)}px, ${(Math.abs(dragX) * 0.04).toFixed(1)}px, 0) rotate(${(dragX * 0.045).toFixed(2)}deg)`,
+                        transition: 'none',
+                      }
+                    } else if (isTop && isPullingPrev) {
+                      // Gently tuck current card back as previous card is pulled over it
+                      const { progress } = getPrevPull(dragX, stackWidth)
+                      const scale = 1 - progress * 0.045
+                      const tx = progress * 14
+                      const ty = progress * 12
+                      const rot = progress * 2.8
+                      cardStyle = {
+                        transform: `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`,
+                        transition: 'none',
+                      }
+                    }
 
                     return (
                       <article
                         key={c.title}
-                        className={`cert-card-deck ${stateClass}${isTop && isDragging ? ' is-dragging' : ''}`}
+                        className={`cert-card-deck ${stateClass}${isTop && isPullingNext ? ' is-dragging' : ''}`}
                         style={cardStyle}
                         aria-hidden={!isTop}
                       >
                         <div className="cert-fan__top">
                           <span className="cert-fan__seal mono">
-                            <IconCheck /> Verified
+                            <IconCheck /> {ui.certSeal}
                           </span>
                           <span className="cert-fan__num mono">
                             {String(idx + 1).padStart(2, '0')} / {String(totalCerts).padStart(2, '0')}

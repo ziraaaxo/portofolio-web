@@ -4,6 +4,7 @@ import santaImg from '../assets/santa.png'
 import sparklesImg from '../assets/sparkles.png'
 import { useLanguage } from '../context/useLanguage'
 import { contact } from '../data/portfolio'
+import { jumpToSection } from '../utils/smoothJump'
 import { useMagnetic } from '../utils/useMagnetic'
 import { IconArrowRight, IconDownload, IconPin } from './Icons'
 import { socialIcons } from './socialIcons'
@@ -65,6 +66,7 @@ export default function Hero() {
             <a
               className="btn btn--primary btn--magnetic"
               href="#projects"
+              onClick={(e) => jumpToSection('projects', e)}
               {...magneticCta}
             >
               {profile.ctaProjects} <IconArrowRight />
@@ -122,7 +124,12 @@ export default function Hero() {
         </div>
       </div>
 
-      <a className="hero__scroll" href="#about" aria-label={ui.scrollToAbout}>
+      <a
+        className="hero__scroll"
+        href="#about"
+        onClick={(e) => jumpToSection('about', e)}
+        aria-label={ui.scrollToAbout}
+      >
         <span />
       </a>
     </section>
